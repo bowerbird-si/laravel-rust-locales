@@ -1,0 +1,96 @@
+//! The locale service of Laravel for Rust: the core service on an application of the framework.
+
+use std::ops::Deref;
+use std::path::{Path, PathBuf};
+
+use laravel::context::{self, Context};
+use laravel_rust_locales_core::{Application, LocaleArg, Locales as CoreLocales};
+
+use crate::event::LocaleUpdated;
+
+/// The hidden context value that holds the locale of the request or the job.
+const LOCALE: &str = "laravel-rust-locales.locale";
+
+/// The service, registered by [`crate::LocalesServiceProvider`]. Inject it with
+/// `Inject<Locales>`, or call the helpers in the crate's root.
+///
+/// Every method of [`laravel_rust_locales_core::Locales`] is here, and [`set`](Self::set) also
+/// dispatches a [`LocaleUpdated`] event, as PHP's `app()->setLocale()` does.
+///
+/// PHP: `LaravelLang\Locales\Services\MainService`, behind the `Locales` facade.
+#[derive(Clone)]
+pub struct Locales(CoreLocales);
+
+impl std::fmt::Debug for Locales {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Locales")
+            .field("current", &self.0.current(false))
+            .finish()
+    }
+}
+
+impl Locales {
+    pub(crate) fn new(core: CoreLocales) -> Self {
+        Self(core)
+    }
+
+    /// The service without the framework: everything but [`set`](Self::set).
+    #[must_use]
+    pub fn core(&self) -> &CoreLocales {
+        &self.0
+    }
+
+    /// Make a locale the application's, when it is installed, and tell the listeners.
+    ///
+    /// PHP: `Locales::set($locale)`. The locale becomes the locale of the current request, job or
+    /// command only: one request must not change what another request reads. Nothing happens for
+    /// a locale that isn't installed, and `None` comes back; otherwise the event that was
+    /// dispatched does.
+    pub async fn set<'a>(&self, locale: impl Into<LocaleArg<'a>>) -> laravel::Result<Option<LocaleUpdated>> {
+        let Some(change) = self.0.set(locale) else {
+            return Ok(None);
+        };
+        let event = LocaleUpdated {
+            locale: change.locale,
+            previous_locale: change.previous,
+        };
+        event.clone().dispatch().await?;
+        Ok(Some(event))
+    }
+}
+
+impl Deref for Locales {
+    type Target = CoreLocales;
+
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+
+/// The application as the core service reads it: the configured locale, changed per context.
+pub(crate) struct LaravelApplication {
+    pub(crate) locale: String,
+    pub(crate) fallback_locale: String,
+    pub(crate) lang_path: PathBuf,
+}
+
+impl Application for LaravelApplication {
+    fn locale(&self) -> Option<String> {
+        match Context::current() {
+            Some(_) => context::get_hidden::<String>(LOCALE).or_else(|| Some(self.locale.clone())),
+            None => Some(self.locale.clone()),
+        }
+    }
+
+    fn fallback_locale(&self) -> Option<String> {
+        Some(self.fallback_locale.clone())
+    }
+
+    fn lang_path(&self) -> &Path {
+        &self.lang_path
+    }
+
+    fn set_locale(&self, locale: &str) {
+        context::add_hidden(LOCALE, locale);
+    }
+}

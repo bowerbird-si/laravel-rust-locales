@@ -3,8 +3,8 @@ name = "laravel-rust-locales"
 description = "Rust port of laravel-lang/locales, laravel-lang/locale-list and laravel-lang/native-locale-names: available, installed and protected locales, locale aliases, and native and localized locale names for Laravel for Rust. Community package, not affiliated with Laravel."
 documentation = "https://docs.rs/laravel-rust-locales"
 readme = "README.md"
-keywords = ["laravel", "locales", "laravel-lang"]
-categories = ["web-programming"]
+keywords = ["laravel", "locales", "laravel-lang", "locale-list", "native-locale-names"]
+categories = ["web-programming", "internationalization"]
 include = ["src/**", "examples/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
 version.workspace = true
 edition.workspace = true
@@ -15,6 +15,12 @@ homepage.workspace = true
 authors.workspace = true
 
 [dependencies]
+laravel-rust = { version = "0.2", default-features = false }
+laravel-rust-locales-core = { version = "0.1.0", path = "../laravel-rust-locales-core" }
+
+[dev-dependencies]
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 [lints]
 workspace = true
