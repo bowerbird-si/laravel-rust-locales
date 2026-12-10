@@ -1,0 +1,27 @@
+tagline = "Rust port of laravel-lang/locales: locale codes, names in every language, installed locales and aliases"
+lead = "The three locale packages of Laravel-Lang in one crate for Laravel for Rust: the canonical code of each of the 129 locales, the name of every locale as every locale writes it, and a service that tells which locales are installed and protected, resolves aliases and sets the locale of a request. The data is compiled into the binary and tested against fixtures that the PHP packages generate."
+install = "laravel-rust-locales = { git = \"https://github.com/bowerbird-si/laravel-rust-locales\" }"
+
+[[feature]]
+title = "Every locale, by code"
+text = "An enum with the 129 canonical locales of Laravel-Lang, from af to zu, with the code of each and a lookup that is as strict as PHP's."
+
+[[feature]]
+title = "Names in every language"
+text = "Each locale named in every other locale, plus the native names. Static data in the binary, in three sort orders."
+
+[[feature]]
+title = "Installed and protected locales"
+text = "The locales whose translations are in the language directory, the current and the fallback one, and the aliases the application configured."
+
+[[feature]]
+title = "A locale per request"
+text = "Set the locale for the current request, job or command, and listen for the LocaleUpdated event, as in Laravel."
+
+[[example]]
+title = "Ask for a locale"
+code = "let locales = laravel_rust_locales::locales().await?;\nlet french = locales.info(\"fr\")?;\nassert_eq!(french.native, \"Français\");"
+
+[[example]]
+title = "The names, without an application"
+code = "let french = native::get(Some(\"fr\"), SortBy::Key);\nassert_eq!(french.iter().find(|name| name.code == \"de\").unwrap().name, \"Allemand\");"

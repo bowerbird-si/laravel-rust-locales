@@ -1,0 +1,144 @@
+# Cookbook
+
+Each recipe solves one task from start to finish. They assume the provider is registered, as [Getting started](getting-started.md) shows.
+
+## A language picker
+
+**Goal:** show every installed locale under its native name, with the alias as the submitted value.
+
+**Setup:** none beyond the provider. The native name is what a reader recognises whatever the
+current locale is.
+
+```rust
+use laravel::container::Inject;
+use laravel_rust_locales::Locales;
+
+/// An option of the picker.
+pub struct Language {
+    /// The value to submit: the alias, or the canonical code when there is none.
+    pub value: String,
+    /// The name of the locale in its own language.
+    pub label: String,
+}
+
+/// One option per installed locale, and which of them is selected.
+pub async fn picker(locales: Inject<Locales>) -> (Vec<Language>, String) {
+    let current = locales.current(true);
+    let options = locales
+        .data()
+        .installed()
+        .into_iter()
+        .map(|locale| Language {
+            value: locale.alias,
+            label: locale.native,
+        })
+        .collect();
+    (options, current)
+}
+```
+
+**How it works:** `data().installed()` gives `LocaleData` values, each with `code`, `alias`,
+`native` and `localized`. The current and the fallback locale are always in the list, because they
+are protected. Use `localized` instead of `native` to name each language in the visitor's language.
+
+## Switch the language of a request
+
+**Goal:** change the locale for the rest of a request, after a visitor picked a language.
+
+**Setup:** the locale's translations have to be in the language directory, or the locale is the
+current or the fallback one; otherwise it isn't installed and `set()` does nothing.
+
+```rust
+use laravel::container::Inject;
+use laravel::event::{Event, listener};
+use laravel_rust_locales::{LocaleUpdated, Locales};
+
+/// Switch to `locale` when it is installed. PHP: `Locales::set($locale)`.
+pub async fn switch(locales: Inject<Locales>, locale: &str) -> laravel::Result<bool> {
+    // An alias is accepted: `fr_FR` sets `fr` when that is its alias.
+    Ok(locales.set(locale).await?.is_some())
+}
+
+/// Whether the switch can work. PHP: `Locales::isInstalled($locale)`.
+pub fn can_switch(locales: &Locales, locale: &str) -> bool {
+    locales.is_installed(locale)
+}
+
+/// Hear of every switch: the listener takes the event, and services as `Inject` arguments.
+#[listener]
+pub async fn record(event: Event<LocaleUpdated>) {
+    // The `LocaleUpdated` that was dispatched: its fields are `locale` and `previous_locale`.
+    let _ = (&event.locale, &event.previous_locale);
+}
+```
+
+Register the listener with `events.listen(record)` in the application's `with_events`.
+
+**Pitfalls:**
+
+- The locale lasts for the request, job or command that set it. To keep it for the next visit,
+  store the visitor's choice in the session and call `set()` again in a middleware.
+- `set()` also dispatches the event when the locale was already the application's, as PHP does.
+- The event's `previous_locale` is the locale as it was configured, before the switch.
+
+## Names in the visitor's language
+
+**Goal:** sort or group locales by their name in the current locale.
+
+**Setup:** none. `LocaleNames` takes the application's aliases, which the service gives back.
+
+```rust
+use laravel::container::Inject;
+use laravel_rust_locales::{LocaleNames, Locales, SortDirection};
+
+/// Every installed locale, named in the current locale, from A to Z.
+pub fn alphabetical(locales: &Locales) -> Result<Vec<String>, laravel_rust_locales::LocaleError> {
+    let current = locales.current(false);
+    let all = LocaleNames::new(locales.aliases()).all(&current, Some(SortDirection::Ascending))?;
+    let installed = locales.installed(false);
+    Ok(all
+        .into_iter()
+        .filter(|locale| installed.contains(&locale.code))
+        .map(|locale| locale.localized)
+        .collect())
+}
+```
+
+**How it works:** `all()` returns the 129 `LocaleData` values of one display locale. A direction
+sorts by the localized name, and names that are equal keep the order of PHP's data, as its stable
+sort does. To group by the first letter, take `localized.chars().next()`. The unused `Inject`
+import isn't needed here: the function takes the service, so a handler passes it on.
+
+## Without Laravel for Rust
+
+**Goal:** use the same service in a program that doesn't run on the framework: a command-line tool,
+a job worker, a test.
+
+**Setup:** depend on `laravel-rust-locales-core` alone. It needs one thing from the program: where
+the current locale, the fallback locale and the translations are. `LocalApplication` keeps them in
+itself.
+
+```rust
+use std::sync::Arc;
+
+use laravel_rust_locales_core::{Locale, LocaleArg, Locales, LocalApplication};
+
+fn main() -> Result<(), laravel_rust_locales_core::LocaleError> {
+    let app = Arc::new(LocalApplication::new("fr", "en", "/path/to/lang"));
+    let locales = Locales::new(app.clone(), Default::default());
+
+    assert_eq!(locales.current(false), "fr");
+    assert_eq!(locales.info(Locale::French)?.native, "Français");
+    assert_eq!(locales.from_alias(LocaleArg::Null).as_deref(), Some("fr"));
+
+    // `en` is installed, because it is the fallback locale: `set()` changes `app` itself, and
+    // every `Locales` on it reads the new value.
+    assert_eq!(locales.set("en").map(|change| change.locale), Some("en".to_owned()));
+    assert_eq!(locales.current(false), "en");
+    Ok(())
+}
+```
+
+**How it works:** in the core crate, `set()` changes the locale of the `Application` and returns
+what changed, without an event. For a state of your own, implement the `Application` trait: four
+methods, `locale`, `fallback_locale`, `lang_path` and `set_locale`.

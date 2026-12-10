@@ -395,7 +395,7 @@ upstream = "Locales::toAlias(Locale|LocaleData|string|null $locale = null)"
 status = "covered"
 tests = [
     "crates/laravel-rust-locales-core/tests/conformance.rs::locales_scenarios_match_php",
-    "conformance/fixtures/locales.jsonl#locales:aliases:toAlias:de_CH",
+    "conformance/fixtures/locales.jsonl#locales:aliases:toAlias:de-CH",
     "conformance/fixtures/locales.jsonl#locales:aliases:toAlias:data-fr",
     "conformance/fixtures/locales.jsonl#locales:installed:toAlias:empty",
 ]

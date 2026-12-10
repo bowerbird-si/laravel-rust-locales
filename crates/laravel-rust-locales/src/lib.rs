@@ -41,6 +41,20 @@
 //! the fallback locale come from `APP_LOCALE` and `APP_FALLBACK_LOCALE`, [`Locales::set`] changes
 //! the locale of the current request, job or command, and the aliases are set in
 //! [`LocalizationConfig`].
+//!
+// The README and the guides live in the repository, and their code blocks run as doctests of the
+// crate, so they can't go stale. build.rs sets `user_docs` when the files are there: a packaged
+// crate ships without them.
+#![cfg_attr(
+    all(doctest, user_docs),
+    doc = include_str!("../../../README.md"),
+    doc = include_str!("../../../docs/index.md"),
+    doc = include_str!("../../../docs/getting-started.md"),
+    doc = include_str!("../../../docs/locales.md"),
+    doc = include_str!("../../../docs/configuration.md"),
+    doc = include_str!("../../../docs/cookbook.md"),
+    doc = include_str!("../../../docs/migrating-from-php.md")
+)]
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
 

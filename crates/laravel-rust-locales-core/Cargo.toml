@@ -1,6 +1,6 @@
 [package]
 name = "laravel-rust-locales-core"
-description = "Framework-free core of laravel-rust-locales: the Locale enum, the native and localized names of every Laravel-Lang locale, and the service that lists available, installed and protected locales. Community package, not affiliated with Laravel."
+description = "Rust port of laravel-lang/locales, laravel-lang/locale-list and laravel-lang/native-locale-names: the Locale enum, the names of every Laravel-Lang locale in every locale, and the service that lists available, installed and protected locales, without a framework. Community package, not affiliated with Laravel."
 documentation = "https://docs.rs/laravel-rust-locales-core"
 readme = "README.md"
 keywords = ["laravel", "locales", "laravel-lang", "locale-list", "native-locale-names"]
