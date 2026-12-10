@@ -60,7 +60,7 @@ impl File {
 
 fn sorted(file: &File, by: fn(&Name) -> &'static str) -> Box<[Name]> {
     let mut names: Vec<Name> = file.names.to_vec();
-    names.sort_by(|a, b| crate::php::compare(by(a), by(b)));
+    crate::php::sort_with(&mut names, |a, b| crate::php::compare(by(a), by(b)));
     names.into_boxed_slice()
 }
 

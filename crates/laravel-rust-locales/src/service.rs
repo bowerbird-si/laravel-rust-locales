@@ -43,10 +43,15 @@ impl Locales {
     /// Make a locale the application's, when it is installed, and tell the listeners.
     ///
     /// PHP: `Locales::set($locale)`. The locale becomes the locale of the current request, job or
-    /// command only: one request must not change what another request reads. Nothing happens for
-    /// a locale that isn't installed, and `None` comes back; otherwise the event that was
-    /// dispatched does.
+    /// command only: one request must not change what another request reads. A job or listener
+    /// dispatched from there starts with the same locale, as the framework copies the context's
+    /// hidden values into it; the next request starts with the configured locale. Nothing happens
+    /// for a locale that isn't installed, and outside the application (in a task spawned with
+    /// `tokio::spawn`), and `None` comes back; otherwise the event that was dispatched does.
     pub async fn set<'a>(&self, locale: impl Into<LocaleArg<'a>>) -> laravel::Result<Option<LocaleUpdated>> {
+        if Context::current().is_none() {
+            return Ok(None);
+        }
         let Some(change) = self.0.set(locale) else {
             return Ok(None);
         };
@@ -91,6 +96,8 @@ impl Application for LaravelApplication {
     }
 
     fn set_locale(&self, locale: &str) {
-        context::add_hidden(LOCALE, locale);
+        if Context::current().is_some() {
+            context::add_hidden(LOCALE, locale);
+        }
     }
 }

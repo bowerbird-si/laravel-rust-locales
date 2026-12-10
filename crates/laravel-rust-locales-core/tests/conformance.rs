@@ -363,6 +363,10 @@ fn locale_enum_matches_php() {
     let unknown = "qwerty".parse::<Locale>();
     assert!(matches!(&unknown, Err(LocaleError::UnknownLocale { locale }) if locale == "qwerty"));
     assert_eq!(value("list:from:unknown")["ok"], json!(false));
+    // The release gate broke each of these without a test noticing.
+    assert_eq!("fr".parse::<Locale>(), Ok(Locale::French));
+    assert_eq!(SortBy::default(), SortBy::None);
+    assert_eq!(SortDirection::default(), SortDirection::Ascending);
 }
 
 // --- locale-names 20.2.0 ---
@@ -573,6 +577,27 @@ const SCENARIOS: &[Scenario] = &[
         aliases: &[],
         entries: &["file:0"],
     },
+    Scenario {
+        name: "overlapping",
+        locale: Some("fr"),
+        fallback: Some("en"),
+        aliases: &[("fr", "de"), ("de", "fr"), ("pt", "pt_BR")],
+        entries: &["file:fr.json", "file:de.json", "file:pt.json"],
+    },
+    Scenario {
+        name: "shadowed",
+        locale: Some("en"),
+        fallback: Some("en"),
+        aliases: &[("en", "fr")],
+        entries: &["file:en.json", "file:fr.json"],
+    },
+    Scenario {
+        name: "numeric",
+        locale: Some("fr"),
+        fallback: Some("en"),
+        aliases: &[("fr", "1"), ("en", "01")],
+        entries: &["file:fr.json"],
+    },
 ];
 
 static DATA_FR: LazyLock<LocaleData> = LazyLock::new(|| LocaleData {
@@ -700,6 +725,11 @@ fn replay(
         ["reload"] => {}
         ["set", name] => {
             let change = locales.set(input(name));
+            assert_eq!(
+                json!(locales.application().locale()),
+                expected["locale"],
+                "case locales:{id}: the application's locale"
+            );
             assert_set(&change, default, expected, id);
             app.set_locale(default.unwrap_or(""));
         }
@@ -781,7 +811,7 @@ fn replay_scenarios(sweeps: bool) -> usize {
 
 #[test]
 fn locales_scenarios_match_php() {
-    assert_eq!(replay_scenarios(false), 8 * 111);
+    assert_eq!(replay_scenarios(false), 11 * 111);
 }
 
 #[test]
@@ -855,4 +885,121 @@ fn installed_reads_any_directory_it_is_given() {
         let _ = std::fs::set_permissions(&hidden, std::fs::metadata(&base).unwrap().permissions());
     }
     let _ = std::fs::remove_dir_all(&base);
+}
+
+/// The release gate found that PHP's comparison is no total order: `"2"` and `"10"` compare as
+/// numbers, `"10"` and `"1a"` as text, and `"1a"` and `"2"` as text. Rust's `sort_by` panics
+/// when it notices; the port's sort only asks the comparison.
+#[test]
+fn aliases_that_sort_inconsistently_never_panic() {
+    let aliases = Aliases::from([("fr", "2"), ("de", "10"), ("en", "1a")]);
+    let locales = Locales::new(
+        Arc::new(LocalApplication::new("en", "en", "/nonexistent")),
+        aliases,
+    );
+    let available = locales.available(true);
+    assert_eq!(available.len(), 129);
+    for alias in ["2", "10", "1a"] {
+        assert_eq!(
+            available.iter().filter(|locale| locale.as_str() == alias).count(),
+            1,
+            "{alias}"
+        );
+    }
+    // A cycle can't be sorted: the order is the insertion sort's, and the list is still a
+    // permutation of every alias.
+    let mut expected: Vec<String> = Locale::VALUES
+        .iter()
+        .map(|code| match *code {
+            "fr" => "2".to_owned(),
+            "de" => "10".to_owned(),
+            "en" => "1a".to_owned(),
+            code => code.to_owned(),
+        })
+        .collect();
+    expected.sort();
+    let mut actual = available.clone();
+    actual.sort();
+    assert_eq!(actual, expected);
+    // The current and fallback locale, aliased `1a`, is installed because it is protected.
+    assert_eq!(locales.uninstalled(true).len(), 128);
+}
+
+/// The release gate found that a replaced alias stayed an alias.
+#[test]
+fn replacing_an_alias_retires_the_old_one() {
+    let mut aliases = Aliases::new();
+    assert!(aliases.insert("fr", "fr-old"));
+    assert_eq!(aliases.canonical("fr-old"), Some("fr"));
+    assert!(aliases.insert("fr", "fr-new"));
+    assert_eq!(
+        aliases.canonical("fr-old"),
+        None,
+        "the retired alias is no alias any more"
+    );
+    assert_eq!(aliases.canonical("fr-new"), Some("fr"));
+    assert_eq!(aliases.alias("fr"), Some("fr-new"));
+    assert_eq!(aliases.len(), 1);
+
+    // The same alias for a second code moves it, unless the first code still has it.
+    aliases.insert("de", "shared");
+    aliases.insert("en", "shared");
+    assert_eq!(aliases.canonical("shared"), Some("en"));
+    aliases.insert("en", "english");
+    assert_eq!(aliases.canonical("shared"), Some("de"));
+}
+
+/// The release gate found that an alias for a code the project doesn't publish could make the
+/// service panic. Such a pair is refused: PHP has no check, and there it only makes the locale
+/// its alias names unavailable.
+#[test]
+fn an_alias_for_an_unknown_code_is_refused() {
+    let mut aliases = Aliases::new();
+    assert!(!aliases.insert("not-real", "custom"));
+    assert!(!aliases.insert("FR", "french"));
+    assert!(aliases.is_empty());
+    assert!(aliases.insert("fr", "french"));
+    assert_eq!(aliases.canonical("french"), Some("fr"));
+
+    // The configuration the gate used, which made `data().installed()` panic.
+    let lang = std::env::temp_dir().join("laravel-rust-locales-core/refused/custom.json");
+    let _ = std::fs::remove_dir_all(lang.parent().unwrap());
+    std::fs::create_dir_all(lang.parent().unwrap()).unwrap();
+    std::fs::write(&lang, "{}").unwrap();
+    let locales = Locales::new(
+        Arc::new(LocalApplication::new("fr", "en", lang.parent().unwrap())),
+        aliases,
+    );
+    assert_eq!(
+        as_data_list(&locales.data().installed()),
+        json!([
+            ["en", "en", "English", "Anglais"],
+            ["fr", "french", "Français", "Français"]
+        ])
+    );
+}
+
+/// The release gate found that an alias could override `_native`, which PHP reserves.
+#[test]
+fn the_native_display_locale_is_never_an_alias() {
+    let aliases = Aliases::from([("fr", "_native"), ("de", "de-DE")]);
+    let names = LocaleNames::new(&aliases);
+    let native = names
+        .all("_native", None)
+        .unwrap_or_else(|error| panic!("{error}"));
+    assert_eq!(native[0].localized, "Afrikaans");
+    let german = names
+        .one("_native", "de")
+        .unwrap_or_else(|error| panic!("{error}"));
+    assert_eq!(german.localized, "Deutsch");
+    assert_eq!(
+        names
+            .all(LocaleArg::Null, None)
+            .unwrap_or_else(|error| panic!("{error}"))[0]
+            .localized,
+        "Afrikaans"
+    );
+    // `_native` as the locale looked up has no row: an error, as PHP's `names:one:de:_native`.
+    assert!(names.one("de-DE", "_native").is_err());
+    assert_eq!(value("names:one:de:_native")["ok"], json!(false));
 }

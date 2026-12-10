@@ -86,8 +86,8 @@ async fn php_calls(locales: Inject<Locales>) -> Result<(), laravel_rust_locales:
 Every difference is `diverged` in `parity.toml`, and the README lists them.
 
 - **The locale is set for one request.** `Locales::set()` changes the locale of the current
-  request, job or command, in the context, and dispatches `LocaleUpdated`. PHP changes the locale
-  of the whole process.
+  request, job or command, in the context, and dispatches `LocaleUpdated`. A job or listener
+  dispatched from there starts with the same locale. PHP changes the locale of the whole process.
 - **No reload.** `Locales::reload()` forgets the translator; there is none to forget, and the names
   are already in memory.
 - **No `acceptsInput()`.** The argument has the type `LocaleArg`, so every argument is accepted.
@@ -98,10 +98,15 @@ Every difference is `diverged` in `parity.toml`, and the README lists them.
 - **No `Arr` helpers.** `Arr::sort()`, `Arr::ksort()` and `Arr::sortBy()` wrap PHP's sort functions
   for any array. Rust slices sort themselves, and `SortBy` orders the names.
 - **Any language directory.** `installed()` refuses no directory: PHP refuses one outside the
-  project root because its filesystem helper also writes there, and this package opens no file.
+  project root, and a linked `vendor` directory to one outside it, because its filesystem helper
+  also writes there, and this package opens no file.
 - **A missing row is an error.** `LocaleNames::one()` with a locale that has no row makes PHP read
   an undefined array key (a warning, which Laravel turns into an exception). The port returns
   `LocaleError::UnknownLocale`.
+- **An alias for an unknown code is refused.** `Aliases::insert` stores nothing for a code that
+  isn't one of the 129 and returns `false`; PHP has no such check.
+- **A default without names gives an empty list.** `native::get_or` gives an empty list where PHP
+  throws a `TypeError`.
 
 ## Traps
 

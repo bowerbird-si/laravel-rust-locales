@@ -65,7 +65,8 @@ pub fn get(locale: Option<&str>, sort: SortBy) -> &'static [Name] {
 ///
 /// PHP: `LocaleNames::get()` after `LocaleNames::$default` was changed: the locale's names, or
 /// those of `default` when the locale is empty, `"0"` or has no names. A default without names
-/// gives an empty list, as PHP's missing file does.
+/// gives an empty list; PHP throws a `TypeError` there, as it passes `false` where it expects a
+/// path.
 ///
 /// ```
 /// use laravel_rust_locales_core::{SortBy, native};

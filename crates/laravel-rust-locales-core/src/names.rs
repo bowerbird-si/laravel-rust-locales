@@ -100,10 +100,7 @@ impl<'a> LocaleNames<'a> {
         locale: impl Into<LocaleArg<'b>>,
     ) -> Result<LocaleData, LocaleError> {
         let file = self.display(for_locale.into())?;
-        let code = self
-            .aliases
-            .canonical_of(locale.into())
-            .unwrap_or_else(|| DEFAULT.to_owned());
+        let code = self.resolved(locale.into());
         match file.name(&code) {
             Some(localized) => Ok(self.build(&code, localized)),
             None => Err(LocaleError::UnknownLocale { locale: code }),
@@ -140,7 +137,7 @@ impl<'a> LocaleNames<'a> {
             .map(|name| self.build(name.code, name.name))
             .collect();
         if let Some(direction) = direction {
-            all.sort_by(|a, b| match direction {
+            crate::php::sort_with(&mut all, |a, b| match direction {
                 SortDirection::Ascending => crate::php::compare(&a.localized, &b.localized),
                 SortDirection::Descending => crate::php::compare(&b.localized, &a.localized),
             });
@@ -151,12 +148,16 @@ impl<'a> LocaleNames<'a> {
     /// One locale of a display locale that the service already checked: nothing can fail but a
     /// corrupt bundle.
     pub(crate) fn known(&self, display: &str, code: &str) -> LocaleData {
+        // PHP's `one()` normalizes both again, so a name that is also an alias resolves here as
+        // it does there.
+        let code = self.resolved(LocaleArg::Code(code));
+        let display = self.resolved(LocaleArg::Code(display));
         let file =
-            data::file(display).unwrap_or_else(|| data::corrupt(format_args!("{display} has no names")));
+            data::file(&display).unwrap_or_else(|| data::corrupt(format_args!("{display} has no names")));
         let localized = file
-            .name(code)
+            .name(&code)
             .unwrap_or_else(|| data::corrupt(format_args!("{code} is missing from {display}")));
-        self.build(code, localized)
+        self.build(&code, localized)
     }
 
     /// The file of a display locale. PHP: `LocaleNames::read()`: `null` is the native names, and
@@ -167,9 +168,20 @@ impl<'a> LocaleNames<'a> {
         };
         let code = match for_locale {
             LocaleArg::Null => DEFAULT.to_owned(),
-            _ => self.aliases.canonical_of(for_locale).ok_or_else(unknown)?,
+            for_locale => self.resolved(for_locale),
         };
         data::file(&code).ok_or_else(unknown)
+    }
+
+    /// PHP's `normalize()`: `_native` stays, an alias becomes its code, and any other string
+    /// stays as it is.
+    fn resolved(&self, locale: LocaleArg<'_>) -> String {
+        if locale.code() == Some(DEFAULT) {
+            return DEFAULT.to_owned();
+        }
+        self.aliases
+            .canonical_of(locale)
+            .unwrap_or_else(|| locale.code().unwrap_or(DEFAULT).to_owned())
     }
 
     /// PHP: `LocaleNames::map()`: the alias is the configured one, or the code.

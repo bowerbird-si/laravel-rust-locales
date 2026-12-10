@@ -41,8 +41,8 @@ last extension counts, so `fr.json.bak` installs `fr.json`, which is no locale.
 **Cause:** `de-DE` is neither a canonical code nor one of the application's aliases. Codes are
 case-sensitive: `de_DE` and `DE` aren't locales either.
 
-**Fix:** use the canonical code `de_DE`, or add the alias in `LocalizationConfig`:
-`aliases.insert("de_DE", "de-DE")`. See [Aliases](configuration.md#aliases).
+**Fix:** use the canonical code `de`, or add the alias in `LocalizationConfig`:
+`aliases.insert("de_CH", "de-CH")` for a code that has none. See [Aliases](configuration.md#aliases).
 
 ## The helpers panic outside the application
 

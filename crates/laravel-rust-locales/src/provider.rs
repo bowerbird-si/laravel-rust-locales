@@ -44,10 +44,17 @@ impl ServiceProvider for LocalesServiceProvider {
     fn register(&self, app: &mut Registrar) {
         app.singleton(|app: Container| async move {
             let config = app.config().section::<LocalizationConfig>().clone();
-            let lang_path = config
-                .lang_path
-                .clone()
-                .unwrap_or_else(|| app.config().app.base_path.join("lang"));
+            let lang_path = config.lang_path.clone().unwrap_or_else(|| {
+                // PHP: `resources/lang` when that directory exists, and `lang` in the base
+                // path otherwise.
+                let base = &app.config().app.base_path;
+                let resources = base.join("resources").join("lang");
+                if resources.is_dir() {
+                    resources
+                } else {
+                    base.join("lang")
+                }
+            });
             let application = Arc::new(LaravelApplication {
                 locale: config.locale,
                 fallback_locale: config.fallback_locale,

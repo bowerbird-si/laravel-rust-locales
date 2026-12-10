@@ -6,6 +6,7 @@
 use std::collections::BTreeMap;
 
 use crate::LocaleArg;
+use crate::list::Locale;
 
 /// The map from canonical code to alias, and its reverse.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -22,12 +23,37 @@ impl Aliases {
     }
 
     /// Give a canonical code an alias. A second alias for the same code, or the same alias for a
-    /// second code, replaces the earlier one, as a PHP array does.
-    pub fn insert(&mut self, canonical: impl Into<String>, alias: impl Into<String>) {
+    /// second code, replaces the earlier one, as a PHP array does, and the alias a code had
+    /// before stops being one.
+    ///
+    /// A code the project doesn't publish has no alias: nothing is stored and `false` comes back.
+    /// PHP has no such check; there such a pair only makes the locale its alias names unavailable.
+    pub fn insert(&mut self, canonical: impl Into<String>, alias: impl Into<String>) -> bool {
         let canonical = canonical.into();
+        if Locale::from_code(&canonical).is_none() {
+            return false;
+        }
         let alias = alias.into();
-        self.canonical_to_alias.insert(canonical.clone(), alias.clone());
+        let retired = self
+            .canonical_to_alias
+            .insert(canonical.clone(), alias.clone())
+            .filter(|retired| *retired != alias);
         self.alias_to_canonical.insert(alias, canonical);
+        // The alias a code had before is no alias any more, unless another code still has it.
+        if let Some(retired) = retired {
+            let holder = self
+                .canonical_to_alias
+                .iter()
+                .rev()
+                .find(|(_, other)| **other == retired)
+                .map(|(code, _)| code.clone());
+            if let Some(holder) = holder {
+                self.alias_to_canonical.insert(retired, holder);
+            } else {
+                self.alias_to_canonical.remove(&retired);
+            }
+        }
+        true
     }
 
     /// Whether no locale has an alias.

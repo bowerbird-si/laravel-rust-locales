@@ -162,7 +162,7 @@ impl Locales {
             .collect();
         installed.extend(self.protects(aliased));
         php::sort(&mut installed);
-        installed.dedup();
+        php::dedup(&mut installed);
         installed
     }
 
@@ -190,7 +190,7 @@ impl Locales {
     #[must_use]
     pub fn protects(&self, aliased: bool) -> Vec<String> {
         let mut protects = vec![self.current(aliased), self.fallback(aliased)];
-        protects.dedup();
+        php::dedup(&mut protects);
         protects
     }
 
@@ -288,7 +288,8 @@ impl Locales {
     pub fn set<'a>(&self, locale: impl Into<LocaleArg<'a>>) -> Option<LocaleChange> {
         let locale = locale.into();
         let code = self.aliases.canonical_of(locale)?;
-        if !self.is_installed(LocaleArg::Code(&code)) {
+        // PHP checks the locale as it was passed: `isInstalled()` resolves it once, as this does.
+        if !self.is_installed(locale) {
             return None;
         }
         let previous = self.app.locale();

@@ -298,6 +298,11 @@ $scenarios = [
     'info-display' => ['de', 'en', [], ['file:de.json']],
     'all-installed' => ['sv', 'zu', [], array_map(fn ($code) => "file:{$code}.json", $codes)],
     'zero-locale' => ['0', 'en', [], ['file:0']],
+    // Aliases that are other locales' codes, a code hidden behind an alias, and aliases that are
+    // numbers: every method resolves its argument as PHP does, once more in `DataService`.
+    'overlapping' => ['fr', 'en', ['fr' => 'de', 'de' => 'fr', 'pt' => 'pt_BR'], ['file:fr.json', 'file:de.json', 'file:pt.json']],
+    'shadowed' => ['en', 'en', ['en' => 'fr'], ['file:en.json', 'file:fr.json']],
+    'numeric' => ['fr', 'en', ['fr' => '1', 'en' => '01'], ['file:fr.json']],
 ];
 
 $localesCases = [];

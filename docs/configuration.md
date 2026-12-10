@@ -11,10 +11,10 @@ The settings live in one section, `LocalizationConfig`. The provider registers i
 | `locale` | `APP_LOCALE` | `en` | The application's locale. PHP: `app.locale`. |
 | `fallback_locale` | `APP_FALLBACK_LOCALE` | `en` | The fallback locale, used when the current one isn't one of the 129. PHP: `app.fallback_locale`. |
 | `aliases` | none | empty | A canonical code to the name the application uses for it. PHP: `localization_main.aliases`. |
-| `lang_path` | none | `lang` in the base path | The directory of the application's translations. PHP: `lang_path()`. |
+| `lang_path` | none | `resources/lang` when it exists, else `lang` in the base path | The directory of the application's translations. PHP: `lang_path()`. |
 
-The two variables are read when the service is built, the first time something asks for it. The
-other two are set in code, in the application's `with_config`:
+The two variables are read when the application is configured. The other two are set in code, in
+the application's `with_config`:
 
 ```rust
 use laravel::Application;
@@ -77,6 +77,9 @@ async fn main() {
 Give each locale a distinct alias that is no other locale's canonical code, as PHP's documentation
 asks: with the same alias for two codes, the later pair wins, and a code named like another's
 alias resolves to that other locale.
+
+`Aliases::insert` stores nothing for a code that isn't one of the 129, and returns `false` then:
+an alias is only ever for a locale the project publishes.
 
 ## The language directory
 

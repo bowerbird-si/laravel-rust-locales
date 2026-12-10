@@ -145,10 +145,11 @@ the fallback locale otherwise; `fallback()` gives `en` when the fallback locale 
 either.
 
 `set()` changes the locale of the current request, job or command only, when the locale is
-installed, and dispatches a `LocaleUpdated` event. The next request starts with the configured
-locale again. PHP sets the locale of the whole process, which serves one request; a Rust server
-answers many at once, so one value for the process would leak one request's language into the
-others.
+installed, and dispatches a `LocaleUpdated` event. A job or listener dispatched from there starts
+with the same locale, as the framework copies the context into it; the next request starts with
+the configured locale again. PHP sets the locale of the whole process, which serves one request; a
+Rust server answers many at once, so one value for the process would leak one request's language
+into the others.
 
 ```rust
 use laravel::Application;

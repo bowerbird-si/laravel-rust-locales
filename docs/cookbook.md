@@ -76,8 +76,9 @@ Register the listener with `events.listen(record)` in the application's `with_ev
 
 **Pitfalls:**
 
-- The locale lasts for the request, job or command that set it. To keep it for the next visit,
-  store the visitor's choice in the session and call `set()` again in a middleware.
+- The locale lasts for the request, job or command that set it, and for a job or listener
+  dispatched from there. To keep it for the next visit, store the visitor's choice in the session
+  and call `set()` again in a middleware.
 - `set()` also dispatches the event when the locale was already the application's, as PHP does.
 - The event's `previous_locale` is the locale as it was configured, before the switch.
 

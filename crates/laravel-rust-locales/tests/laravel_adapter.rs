@@ -393,6 +393,51 @@ async fn aliases_come_from_the_configuration() {
 }
 
 #[tokio::test]
+async fn the_language_directory_defaults_like_php() {
+    // PHP's `lang_path()` is `resources/lang` when that directory exists, and `lang` in the
+    // base path otherwise.
+    let root = Root(std::env::temp_dir().join(format!(
+        "laravel-rust-locales-adapter/lang-path-{}",
+        BUILT.fetch_add(1, Ordering::Relaxed)
+    )));
+    for directory in ["resources/lang", "lang"] {
+        std::fs::create_dir_all(root.0.join(directory)).unwrap_or_else(|error| panic!("{error}"));
+    }
+    std::fs::write(root.0.join("resources/lang/nl.json"), "{}").unwrap();
+    std::fs::write(root.0.join("lang/sv.json"), "{}").unwrap();
+    let application = Application::configure()
+        .replace_env(Env::from_iter([
+            ("APP_BASE_PATH", root.0.to_string_lossy().to_string()),
+            (
+                "APP_KEY",
+                "base64:AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=".to_owned(),
+            ),
+            ("APP_ENV", "testing".to_owned()),
+        ]))
+        .with_providers(|providers| {
+            providers.add(LocalesServiceProvider::new());
+        })
+        .create();
+    application
+        .scope(async || {
+            let locales = laravel_rust_locales::locales().await?;
+            assert_eq!(
+                locales.core().application().lang_path(),
+                laravel::config().app.base_path.join("resources/lang")
+            );
+            // `nl` comes from `resources/lang`; `sv` sits in the other directory, which PHP
+            // doesn't read either.
+            assert_eq!(
+                laravel_rust_locales::installed(false).await?,
+                vec!["en".to_owned(), "nl".to_owned()]
+            );
+            Ok::<(), laravel::Error>(())
+        })
+        .await
+        .unwrap();
+}
+
+#[tokio::test]
 async fn set_changes_the_locale_of_the_request() {
     let (application, _root) = app(&INSTALLED);
     for (id, expected) in cases_of("installed") {
@@ -462,6 +507,17 @@ async fn set_changes_the_locale_of_the_request() {
         seen.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).len(),
         1
     );
+
+    // Outside the application, in a task spawned the plain way, `set()` does nothing and
+    // doesn't panic: there is no request whose locale it could change.
+    let locales = application
+        .scope(async || laravel_rust_locales::locales().await.unwrap())
+        .await;
+    let outside = tokio::spawn(async move { locales.set("en").await })
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(outside, None::<LocaleUpdated>);
 }
 
 /// What the listener below heard.

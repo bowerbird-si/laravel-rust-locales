@@ -40,7 +40,7 @@ outputs = ["conformance/fixtures"]
 
 [fixtures]
 # The counting rule is in conformance/README.md.
-count = 3592
+count = 3925
 source = "self"
 
 [parity]
@@ -500,7 +500,46 @@ tests = [
 id = "locales.installed.outside-root"
 upstream = "Locales::installed() with a lang directory outside base_path() throws SourcePathException"
 status = "diverged"
-reason = "PHP refuses a language directory that leaves the project root, because its filesystem helper also writes and deletes there. The port lists the directory the application configures and opens no file, so it refuses no path."
+reason = "PHP refuses a language directory that leaves the project root, and a directory under vendor that links to one outside it, because its filesystem helper also writes and deletes there. The port lists the directory the application configures, follows a linked vendor directory wherever it points, and opens no file, so it refuses no path."
 tests = [
     "crates/laravel-rust-locales-core/tests/conformance.rs::installed_reads_any_directory_it_is_given",
+]
+
+[[ability]]
+id = "locales.config.locale"
+upstream = "config('app.locale') and APP_LOCALE, default 'en': what Locales::current() reads"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales/tests/laravel_adapter.rs::provider_registers_the_service",
+    "conformance/fixtures/locales.jsonl#locales:installed:current:canonical",
+    "conformance/fixtures/locales.jsonl#locales:unknown:current:aliased",
+]
+core = true
+
+[[ability]]
+id = "locales.config.fallback-locale"
+upstream = "config('app.fallback_locale') and APP_FALLBACK_LOCALE, default 'en': what Locales::fallback() reads"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales/tests/laravel_adapter.rs::provider_registers_the_service",
+    "conformance/fixtures/locales.jsonl#locales:null-fallback:fallback:canonical",
+]
+core = true
+
+[[ability]]
+id = "locales.config.lang-path"
+upstream = "lang_path(): resources/lang when that directory exists, else lang/ in the base path"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales/tests/laravel_adapter.rs::the_language_directory_defaults_like_php",
+]
+
+[[ability]]
+id = "names.one.missing-row"
+upstream = "LocaleNames::one($forLocale, $locale) for a locale that has no row: PHP reads an undefined array key, a warning that Laravel turns into an ErrorException"
+status = "diverged"
+reason = "PHP reads an undefined array key, a warning that Laravel turns into an ErrorException. The port returns LocaleError::UnknownLocale: nothing can be undefined in data compiled into the binary."
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::names_one_matches_php",
+    "conformance/fixtures/names.json#names:one:de:qwerty",
 ]
