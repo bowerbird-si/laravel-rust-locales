@@ -1,0 +1,13 @@
+{
+    "name": "bowerbird-si/laravel-rust-locales-conformance",
+    "description": "The PHP oracle for laravel-rust-locales's conformance fixtures.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "laravel-lang/locales": "20.2.0"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
