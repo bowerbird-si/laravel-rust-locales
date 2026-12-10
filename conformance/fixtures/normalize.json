@@ -1,0 +1,74 @@
+{
+    "cases": [
+        {
+            "id": "normalize:null:0",
+            "value": [
+                true,
+                null
+            ]
+        },
+        {
+            "id": "normalize:LaravelLang\\LocaleList\\Locale:1",
+            "value": [
+                true,
+                "fr"
+            ]
+        },
+        {
+            "id": "normalize:LaravelLang\\LocaleNames\\LocaleData:2",
+            "value": [
+                true,
+                "fr"
+            ]
+        },
+        {
+            "id": "normalize:string:3",
+            "value": [
+                true,
+                "de"
+            ]
+        },
+        {
+            "id": "normalize:string:4",
+            "value": [
+                true,
+                "0"
+            ]
+        },
+        {
+            "id": "normalize:string:5",
+            "value": [
+                true,
+                ""
+            ]
+        },
+        {
+            "id": "normalize:array:6",
+            "value": [
+                false,
+                null
+            ]
+        },
+        {
+            "id": "normalize:int:7",
+            "value": [
+                false,
+                null
+            ]
+        },
+        {
+            "id": "normalize:bool:8",
+            "value": [
+                false,
+                null
+            ]
+        },
+        {
+            "id": "normalize:float:9",
+            "value": [
+                false,
+                null
+            ]
+        }
+    ]
+}

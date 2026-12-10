@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+"""Build the data the core crate embeds, from the pinned laravel-lang packages.
+
+Three files come out of it, never edited by hand:
+
+    data/native-names.json.gz  one gzip-compressed JSON object: display locale -> [[code, name], ...],
+                               the 130 files of laravel-lang/native-locale-names in their own order
+    data/PROVENANCE.json       where those files came from, and their hashes
+    src/locale_list.rs         the `Locale` enum and its tables, from laravel-lang/locale-list
+
+The data of laravel-lang/locale-names is not embedded: every row of it is two rows of
+native-locale-names (`native` is the `_native` file, `localized` is the display locale's file), so
+`LocaleData` is built from the one bundle. The script stops if the installed locale-names package
+disagrees with that rule.
+
+    scripts/embed-data [--php DIR]
+
+--php is the Composer project of the conformance oracle (`conformance/php`), whose lock file pins
+the packages; `conformance/generate.sh` installs them. The crate's tests compare the result with
+the fixtures that PHP generated.
+"""
+
+import argparse
+import gzip
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CRATE = ROOT / "crates" / "laravel-rust-locales-core"
+DATA = CRATE / "data"
+NATIVE = "laravel-lang/native-locale-names"
+LIST = "laravel-lang/locale-list"
+NAMES = "laravel-lang/locale-names"
+DEFAULT = "_native"
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def package(php: Path, name: str) -> dict:
+    """Version, commit and licence of an installed package, as Composer recorded them."""
+    installed = json.loads((php / "vendor" / "composer" / "installed.json").read_text("utf-8"))
+    packages = installed["packages"] if isinstance(installed, dict) else installed
+    for candidate in packages:
+        if candidate["name"] == name:
+            return {
+                "package": name,
+                "version": candidate["version"],
+                "commit": candidate["source"]["reference"],
+                "license": candidate["license"][0],
+            }
+    sys.exit(f"{name} isn't installed in {php}; run conformance/generate.sh first")
+
+
+def read_names(directory: Path) -> dict:
+    """Every JSON file of a folder, in file order: file -> [[code, name], ...]."""
+    files = {}
+    for path in sorted(directory.glob("*.json")):
+        rows = json.loads(path.read_text("utf-8"), object_pairs_hook=list)
+        files[path.stem] = rows
+    return files
+
+
+def check_native(names: dict, rows: dict) -> None:
+    """The native names have to be what the tests assume: one list per file, the same codes."""
+    codes = [code for code, _ in names[DEFAULT]]
+    if DEFAULT not in names or len(codes) != len(set(codes)):
+        sys.exit(f"{DEFAULT}.json is missing or has a code twice")
+    for name, entries in names.items():
+        if [code for code, _ in entries] != codes:
+            sys.exit(f"{name}.json doesn't list the same codes in the same order as {DEFAULT}.json")
+    for name, entries in rows.items():
+        if name not in names:
+            sys.exit(f"locale-names has {name}.json, native-locale-names doesn't")
+
+
+def check_derived(names: dict, rows: dict) -> None:
+    """locale-names' `native` is the `_native` file and its `localized` the display locale's file."""
+    native = dict(names[DEFAULT])
+    for name, entries in rows.items():
+        localized = dict(names[name])
+        for code, row in entries:
+            if not isinstance(row, list) or dict(row) != {"native": native[code], "localized": localized[code]}:
+                sys.exit(
+                    f"locale-names {name}.json disagrees with native-locale-names on {code}: "
+                    "the port derives its data from the one package, so the bundles would be wrong"
+                )
+
+
+def parse_enum(source: str) -> list:
+    """The cases of PHP's `Locale` enum, in the order it declares them."""
+    return re.findall(r"^\s*case\s+(\w+)\s*=\s*'([^']+)';", source, re.M)
+
+
+def write_names(native: dict, provenance: dict) -> None:
+    payload = json.dumps({name: native[name] for name in sorted(native)}, ensure_ascii=False, separators=(",", ":"))
+    raw = payload.encode("utf-8")
+    DATA.mkdir(parents=True, exist_ok=True)
+    bundle = DATA / "native-names.json.gz"
+    bundle.write_bytes(gzip.compress(raw, compresslevel=9, mtime=0))
+    provenance["bundle"] = {
+        "path": bundle.relative_to(CRATE).as_posix(),
+        "sha256": sha256(bundle),
+        "text_sha256": hashlib.sha256(raw).hexdigest(),
+        "bytes": len(raw),
+        "display_locales": len(native),
+        "rows": sum(len(entries) for entries in native.values()),
+    }
+    (DATA / "PROVENANCE.json").write_text(json.dumps(provenance, indent=4, ensure_ascii=False) + "\n", "utf-8")
+    print(f"{bundle.relative_to(ROOT)}: {len(native)} files, {provenance['bundle']['rows']:,} rows")
+
+
+def write_enum(cases: list, names: dict, provenance: dict) -> None:
+    english = dict(names["en"])
+    codes = [code for _, code in cases]
+    for code in codes:
+        if code not in english:
+            sys.exit(f"the Locale enum has {code}, native-locale-names has no names for it")
+    lines = [
+        "// Generated by `scripts/embed-data` from the `Locale` enum of laravel-lang/locale-list "
+        f"{provenance['version']} (`{provenance['commit']}`, MIT). Never edit this file by hand.",
+        "",
+        "/// A locale of the Laravel-Lang project, by its canonical code.",
+        "///",
+        "/// PHP: `LaravelLang\\LocaleList\\Locale`, an enum of 129 cases. The code is [`as_str`](Self::as_str);",
+        "/// [`from_code`](Self::from_code) is PHP's `Locale::tryFrom()`, which is case-sensitive.",
+        "#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]",
+        "pub enum Locale {",
+    ]
+    for name, code in cases:
+        lines.append(f"    /// `{code}`: {english[code]}.")
+        lines.append(f"    {name},")
+    lines += [
+        "}",
+        "",
+        "impl Locale {",
+        "    /// Every case, in the order PHP declares them.",
+        f"    pub const CASES: [Self; {len(cases)}] = [",
+    ]
+    lines += [f"        Self::{name}," for name, _ in cases]
+    lines += [
+        "    ];",
+        "",
+        "    /// Every code, in the order PHP declares the cases. PHP: `Locale::values()`.",
+        f"    pub const VALUES: [&'static str; {len(cases)}] = [",
+    ]
+    lines += [f'        "{code}",' for _, code in cases]
+    lines += [
+        "    ];",
+        "",
+        "    /// The canonical code. PHP: `Locale::French->value`.",
+        "    #[must_use]",
+        "    pub const fn as_str(self) -> &'static str {",
+        "        match self {",
+    ]
+    lines += [f'            Self::{name} => "{code}",' for name, code in cases]
+    lines += [
+        "        }",
+        "    }",
+        "",
+        "    /// The name of the case, as PHP declares it. PHP: `Locale::French->name`.",
+        "    #[must_use]",
+        "    pub const fn name(self) -> &'static str {",
+        "        match self {",
+    ]
+    lines += [f'            Self::{name} => "{name}",' for name, _ in cases]
+    lines += [
+        "        }",
+        "    }",
+        "",
+        "    /// The locale of a canonical code, in any other case `None`. PHP: `Locale::tryFrom($value)`.",
+        "    #[must_use]",
+        "    pub fn from_code(code: &str) -> Option<Self> {",
+        "        match code {",
+    ]
+    lines += [f'            "{code}" => Some(Self::{name}),' for name, code in cases]
+    lines += [
+        "            _ => None,",
+        "        }",
+        "    }",
+        "}",
+        "",
+    ]
+    (CRATE / "src").mkdir(parents=True, exist_ok=True)
+    (CRATE / "src" / "locale_list.rs").write_text("\n".join(lines), "utf-8")
+    print(f"crates/laravel-rust-locales-core/src/locale_list.rs: {len(cases)} cases")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--php", type=Path, default=ROOT / "conformance" / "php")
+    args = parser.parse_args()
+    vendor = args.php / "vendor"
+
+    native_source = package(args.php, NATIVE)
+    list_source = package(args.php, LIST)
+    names_source = package(args.php, NAMES)
+    if {native_source["license"], list_source["license"], names_source["license"]} != {"MIT"}:
+        sys.exit("the packages aren't all MIT: see STANDARDS.md section 2 before reading their code")
+
+    names = read_names(vendor / NATIVE / "data")
+    check_native(names, names)
+    check_derived(names, read_names(vendor / NAMES / "data"))
+
+    provenance = {
+        "generator": "scripts/embed-data",
+        "format": (
+            "one gzip-compressed JSON object: display locale -> [[code, name], ...], "
+            "the files in name order and each file in its own order"
+        ),
+        "source": {
+            **native_source,
+            "path": "data/*.json",
+            "files": {f"{name}.json": sha256(vendor / NATIVE / "data" / f"{name}.json") for name in sorted(names)},
+        },
+        "derived_from_the_same_files": names_source,
+        "enum": {**list_source, "path": "src/Locale.php"},
+        "gzip": {"level": 9, "mtime": 0},
+    }
+    write_names(names, provenance)
+    write_enum(parse_enum((vendor / LIST / "src" / "Locale.php").read_text("utf-8")), names, list_source)
+
+
+if __name__ == "__main__":
+    main()

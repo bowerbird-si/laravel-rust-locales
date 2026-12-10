@@ -1,0 +1,1639 @@
+{
+    "cases": [
+        {
+            "id": "list:locale-cases",
+            "value": [
+                [
+                    "Afrikaans",
+                    "af"
+                ],
+                [
+                    "Albanian",
+                    "sq"
+                ],
+                [
+                    "Amharic",
+                    "am"
+                ],
+                [
+                    "Arabic",
+                    "ar"
+                ],
+                [
+                    "Armenian",
+                    "hy"
+                ],
+                [
+                    "Assamese",
+                    "as"
+                ],
+                [
+                    "Azerbaijani",
+                    "az"
+                ],
+                [
+                    "Bambara",
+                    "bm"
+                ],
+                [
+                    "Basque",
+                    "eu"
+                ],
+                [
+                    "Belarusian",
+                    "be"
+                ],
+                [
+                    "Bengali",
+                    "bn"
+                ],
+                [
+                    "Bhojpuri",
+                    "bho"
+                ],
+                [
+                    "Bosnian",
+                    "bs"
+                ],
+                [
+                    "Bulgarian",
+                    "bg"
+                ],
+                [
+                    "Canada",
+                    "en_CA"
+                ],
+                [
+                    "Catalan",
+                    "ca"
+                ],
+                [
+                    "Cebuano",
+                    "ceb"
+                ],
+                [
+                    "CentralKhmer",
+                    "km"
+                ],
+                [
+                    "Chinese",
+                    "zh_CN"
+                ],
+                [
+                    "ChineseHongKong",
+                    "zh_HK"
+                ],
+                [
+                    "ChineseT",
+                    "zh_TW"
+                ],
+                [
+                    "Croatian",
+                    "hr"
+                ],
+                [
+                    "Czech",
+                    "cs"
+                ],
+                [
+                    "Danish",
+                    "da"
+                ],
+                [
+                    "Dogri",
+                    "doi"
+                ],
+                [
+                    "Dutch",
+                    "nl"
+                ],
+                [
+                    "English",
+                    "en"
+                ],
+                [
+                    "Esperanto",
+                    "eo"
+                ],
+                [
+                    "Estonian",
+                    "et"
+                ],
+                [
+                    "Ewe",
+                    "ee"
+                ],
+                [
+                    "Finnish",
+                    "fi"
+                ],
+                [
+                    "French",
+                    "fr"
+                ],
+                [
+                    "Frisian",
+                    "fy"
+                ],
+                [
+                    "Galician",
+                    "gl"
+                ],
+                [
+                    "Georgian",
+                    "ka"
+                ],
+                [
+                    "German",
+                    "de"
+                ],
+                [
+                    "GermanAustria",
+                    "de_AT"
+                ],
+                [
+                    "GermanSwitzerland",
+                    "de_CH"
+                ],
+                [
+                    "Greek",
+                    "el"
+                ],
+                [
+                    "Gujarati",
+                    "gu"
+                ],
+                [
+                    "HaitianCreole",
+                    "ht"
+                ],
+                [
+                    "Hausa",
+                    "ha"
+                ],
+                [
+                    "Hawaiian",
+                    "haw"
+                ],
+                [
+                    "Hebrew",
+                    "he"
+                ],
+                [
+                    "Hindi",
+                    "hi"
+                ],
+                [
+                    "Hungarian",
+                    "hu"
+                ],
+                [
+                    "Icelandic",
+                    "is"
+                ],
+                [
+                    "Igbo",
+                    "ig"
+                ],
+                [
+                    "Indonesian",
+                    "id"
+                ],
+                [
+                    "Irish",
+                    "ga"
+                ],
+                [
+                    "Italian",
+                    "it"
+                ],
+                [
+                    "Japanese",
+                    "ja"
+                ],
+                [
+                    "Kannada",
+                    "kn"
+                ],
+                [
+                    "Kazakh",
+                    "kk"
+                ],
+                [
+                    "Kinyarwanda",
+                    "rw"
+                ],
+                [
+                    "Korean",
+                    "ko"
+                ],
+                [
+                    "Kurdish",
+                    "ku"
+                ],
+                [
+                    "KurdishSorani",
+                    "ckb"
+                ],
+                [
+                    "Kyrgyz",
+                    "ky"
+                ],
+                [
+                    "Lao",
+                    "lo"
+                ],
+                [
+                    "Latvian",
+                    "lv"
+                ],
+                [
+                    "Lingala",
+                    "ln"
+                ],
+                [
+                    "Lithuanian",
+                    "lt"
+                ],
+                [
+                    "Luganda",
+                    "lg"
+                ],
+                [
+                    "Luxembourgish",
+                    "lb"
+                ],
+                [
+                    "Macedonian",
+                    "mk"
+                ],
+                [
+                    "Maithili",
+                    "mai"
+                ],
+                [
+                    "Malagasy",
+                    "mg"
+                ],
+                [
+                    "Malay",
+                    "ms"
+                ],
+                [
+                    "Malayalam",
+                    "ml"
+                ],
+                [
+                    "Maltese",
+                    "mt"
+                ],
+                [
+                    "Maori",
+                    "mi"
+                ],
+                [
+                    "Marathi",
+                    "mr"
+                ],
+                [
+                    "MeiteilonManipuri",
+                    "mni_Mtei"
+                ],
+                [
+                    "Mongolian",
+                    "mn"
+                ],
+                [
+                    "MyanmarBurmese",
+                    "my"
+                ],
+                [
+                    "Nepali",
+                    "ne"
+                ],
+                [
+                    "NorwegianBokmal",
+                    "nb"
+                ],
+                [
+                    "NorwegianNynorsk",
+                    "nn"
+                ],
+                [
+                    "Occitan",
+                    "oc"
+                ],
+                [
+                    "OdiaOriya",
+                    "or"
+                ],
+                [
+                    "Oromo",
+                    "om"
+                ],
+                [
+                    "Pashto",
+                    "ps"
+                ],
+                [
+                    "Persian",
+                    "fa"
+                ],
+                [
+                    "Pilipino",
+                    "fil"
+                ],
+                [
+                    "Polish",
+                    "pl"
+                ],
+                [
+                    "Portuguese",
+                    "pt"
+                ],
+                [
+                    "PortugueseBrazil",
+                    "pt_BR"
+                ],
+                [
+                    "Punjabi",
+                    "pa"
+                ],
+                [
+                    "Quechua",
+                    "qu"
+                ],
+                [
+                    "Romanian",
+                    "ro"
+                ],
+                [
+                    "Russian",
+                    "ru"
+                ],
+                [
+                    "Sanskrit",
+                    "sa"
+                ],
+                [
+                    "Sardinian",
+                    "sc"
+                ],
+                [
+                    "ScotsGaelic",
+                    "gd"
+                ],
+                [
+                    "SerbianCyrillic",
+                    "sr_Cyrl"
+                ],
+                [
+                    "SerbianLatin",
+                    "sr_Latn"
+                ],
+                [
+                    "SerbianMontenegrin",
+                    "sr_Latn_ME"
+                ],
+                [
+                    "Shona",
+                    "sn"
+                ],
+                [
+                    "Sindhi",
+                    "sd"
+                ],
+                [
+                    "Sinhala",
+                    "si"
+                ],
+                [
+                    "Slovak",
+                    "sk"
+                ],
+                [
+                    "Slovenian",
+                    "sl"
+                ],
+                [
+                    "Somali",
+                    "so"
+                ],
+                [
+                    "Spanish",
+                    "es"
+                ],
+                [
+                    "Sundanese",
+                    "su"
+                ],
+                [
+                    "Swahili",
+                    "sw"
+                ],
+                [
+                    "Swedish",
+                    "sv"
+                ],
+                [
+                    "Tagalog",
+                    "tl"
+                ],
+                [
+                    "Tajik",
+                    "tg"
+                ],
+                [
+                    "Tamil",
+                    "ta"
+                ],
+                [
+                    "Tatar",
+                    "tt"
+                ],
+                [
+                    "Telugu",
+                    "te"
+                ],
+                [
+                    "Thai",
+                    "th"
+                ],
+                [
+                    "Tigrinya",
+                    "ti"
+                ],
+                [
+                    "Turkish",
+                    "tr"
+                ],
+                [
+                    "Turkmen",
+                    "tk"
+                ],
+                [
+                    "TwiAkan",
+                    "ak"
+                ],
+                [
+                    "Uighur",
+                    "ug"
+                ],
+                [
+                    "Ukrainian",
+                    "uk"
+                ],
+                [
+                    "Urdu",
+                    "ur"
+                ],
+                [
+                    "UzbekCyrillic",
+                    "uz_Cyrl"
+                ],
+                [
+                    "UzbekLatin",
+                    "uz_Latn"
+                ],
+                [
+                    "Vietnamese",
+                    "vi"
+                ],
+                [
+                    "Welsh",
+                    "cy"
+                ],
+                [
+                    "Xhosa",
+                    "xh"
+                ],
+                [
+                    "Yiddish",
+                    "yi"
+                ],
+                [
+                    "Yoruba",
+                    "yo"
+                ],
+                [
+                    "Zulu",
+                    "zu"
+                ]
+            ]
+        },
+        {
+            "id": "list:locale-values",
+            "value": [
+                "af",
+                "sq",
+                "am",
+                "ar",
+                "hy",
+                "as",
+                "az",
+                "bm",
+                "eu",
+                "be",
+                "bn",
+                "bho",
+                "bs",
+                "bg",
+                "en_CA",
+                "ca",
+                "ceb",
+                "km",
+                "zh_CN",
+                "zh_HK",
+                "zh_TW",
+                "hr",
+                "cs",
+                "da",
+                "doi",
+                "nl",
+                "en",
+                "eo",
+                "et",
+                "ee",
+                "fi",
+                "fr",
+                "fy",
+                "gl",
+                "ka",
+                "de",
+                "de_AT",
+                "de_CH",
+                "el",
+                "gu",
+                "ht",
+                "ha",
+                "haw",
+                "he",
+                "hi",
+                "hu",
+                "is",
+                "ig",
+                "id",
+                "ga",
+                "it",
+                "ja",
+                "kn",
+                "kk",
+                "rw",
+                "ko",
+                "ku",
+                "ckb",
+                "ky",
+                "lo",
+                "lv",
+                "ln",
+                "lt",
+                "lg",
+                "lb",
+                "mk",
+                "mai",
+                "mg",
+                "ms",
+                "ml",
+                "mt",
+                "mi",
+                "mr",
+                "mni_Mtei",
+                "mn",
+                "my",
+                "ne",
+                "nb",
+                "nn",
+                "oc",
+                "or",
+                "om",
+                "ps",
+                "fa",
+                "fil",
+                "pl",
+                "pt",
+                "pt_BR",
+                "pa",
+                "qu",
+                "ro",
+                "ru",
+                "sa",
+                "sc",
+                "gd",
+                "sr_Cyrl",
+                "sr_Latn",
+                "sr_Latn_ME",
+                "sn",
+                "sd",
+                "si",
+                "sk",
+                "sl",
+                "so",
+                "es",
+                "su",
+                "sw",
+                "sv",
+                "tl",
+                "tg",
+                "ta",
+                "tt",
+                "te",
+                "th",
+                "ti",
+                "tr",
+                "tk",
+                "ak",
+                "ug",
+                "uk",
+                "ur",
+                "uz_Cyrl",
+                "uz_Latn",
+                "vi",
+                "cy",
+                "xh",
+                "yi",
+                "yo",
+                "zu"
+            ]
+        },
+        {
+            "id": "list:locale-collection-values",
+            "value": [
+                "af",
+                "sq",
+                "am",
+                "ar",
+                "hy",
+                "as",
+                "az",
+                "bm",
+                "eu",
+                "be",
+                "bn",
+                "bho",
+                "bs",
+                "bg",
+                "en_CA",
+                "ca",
+                "ceb",
+                "km",
+                "zh_CN",
+                "zh_HK",
+                "zh_TW",
+                "hr",
+                "cs",
+                "da",
+                "doi",
+                "nl",
+                "en",
+                "eo",
+                "et",
+                "ee",
+                "fi",
+                "fr",
+                "fy",
+                "gl",
+                "ka",
+                "de",
+                "de_AT",
+                "de_CH",
+                "el",
+                "gu",
+                "ht",
+                "ha",
+                "haw",
+                "he",
+                "hi",
+                "hu",
+                "is",
+                "ig",
+                "id",
+                "ga",
+                "it",
+                "ja",
+                "kn",
+                "kk",
+                "rw",
+                "ko",
+                "ku",
+                "ckb",
+                "ky",
+                "lo",
+                "lv",
+                "ln",
+                "lt",
+                "lg",
+                "lb",
+                "mk",
+                "mai",
+                "mg",
+                "ms",
+                "ml",
+                "mt",
+                "mi",
+                "mr",
+                "mni_Mtei",
+                "mn",
+                "my",
+                "ne",
+                "nb",
+                "nn",
+                "oc",
+                "or",
+                "om",
+                "ps",
+                "fa",
+                "fil",
+                "pl",
+                "pt",
+                "pt_BR",
+                "pa",
+                "qu",
+                "ro",
+                "ru",
+                "sa",
+                "sc",
+                "gd",
+                "sr_Cyrl",
+                "sr_Latn",
+                "sr_Latn_ME",
+                "sn",
+                "sd",
+                "si",
+                "sk",
+                "sl",
+                "so",
+                "es",
+                "su",
+                "sw",
+                "sv",
+                "tl",
+                "tg",
+                "ta",
+                "tt",
+                "te",
+                "th",
+                "ti",
+                "tr",
+                "tk",
+                "ak",
+                "ug",
+                "uk",
+                "ur",
+                "uz_Cyrl",
+                "uz_Latn",
+                "vi",
+                "cy",
+                "xh",
+                "yi",
+                "yo",
+                "zu"
+            ]
+        },
+        {
+            "id": "list:locale-collection-cases",
+            "value": [
+                "af",
+                "sq",
+                "am",
+                "ar",
+                "hy",
+                "as",
+                "az",
+                "bm",
+                "eu",
+                "be",
+                "bn",
+                "bho",
+                "bs",
+                "bg",
+                "en_CA",
+                "ca",
+                "ceb",
+                "km",
+                "zh_CN",
+                "zh_HK",
+                "zh_TW",
+                "hr",
+                "cs",
+                "da",
+                "doi",
+                "nl",
+                "en",
+                "eo",
+                "et",
+                "ee",
+                "fi",
+                "fr",
+                "fy",
+                "gl",
+                "ka",
+                "de",
+                "de_AT",
+                "de_CH",
+                "el",
+                "gu",
+                "ht",
+                "ha",
+                "haw",
+                "he",
+                "hi",
+                "hu",
+                "is",
+                "ig",
+                "id",
+                "ga",
+                "it",
+                "ja",
+                "kn",
+                "kk",
+                "rw",
+                "ko",
+                "ku",
+                "ckb",
+                "ky",
+                "lo",
+                "lv",
+                "ln",
+                "lt",
+                "lg",
+                "lb",
+                "mk",
+                "mai",
+                "mg",
+                "ms",
+                "ml",
+                "mt",
+                "mi",
+                "mr",
+                "mni_Mtei",
+                "mn",
+                "my",
+                "ne",
+                "nb",
+                "nn",
+                "oc",
+                "or",
+                "om",
+                "ps",
+                "fa",
+                "fil",
+                "pl",
+                "pt",
+                "pt_BR",
+                "pa",
+                "qu",
+                "ro",
+                "ru",
+                "sa",
+                "sc",
+                "gd",
+                "sr_Cyrl",
+                "sr_Latn",
+                "sr_Latn_ME",
+                "sn",
+                "sd",
+                "si",
+                "sk",
+                "sl",
+                "so",
+                "es",
+                "su",
+                "sw",
+                "sv",
+                "tl",
+                "tg",
+                "ta",
+                "tt",
+                "te",
+                "th",
+                "ti",
+                "tr",
+                "tk",
+                "ak",
+                "ug",
+                "uk",
+                "ur",
+                "uz_Cyrl",
+                "uz_Latn",
+                "vi",
+                "cy",
+                "xh",
+                "yi",
+                "yo",
+                "zu"
+            ]
+        },
+        {
+            "id": "list:locale-collection-default",
+            "value": [
+                "af",
+                "sq",
+                "am",
+                "ar",
+                "hy",
+                "as",
+                "az",
+                "bm",
+                "eu",
+                "be",
+                "bn",
+                "bho",
+                "bs",
+                "bg",
+                "en_CA",
+                "ca",
+                "ceb",
+                "km",
+                "zh_CN",
+                "zh_HK",
+                "zh_TW",
+                "hr",
+                "cs",
+                "da",
+                "doi",
+                "nl",
+                "en",
+                "eo",
+                "et",
+                "ee",
+                "fi",
+                "fr",
+                "fy",
+                "gl",
+                "ka",
+                "de",
+                "de_AT",
+                "de_CH",
+                "el",
+                "gu",
+                "ht",
+                "ha",
+                "haw",
+                "he",
+                "hi",
+                "hu",
+                "is",
+                "ig",
+                "id",
+                "ga",
+                "it",
+                "ja",
+                "kn",
+                "kk",
+                "rw",
+                "ko",
+                "ku",
+                "ckb",
+                "ky",
+                "lo",
+                "lv",
+                "ln",
+                "lt",
+                "lg",
+                "lb",
+                "mk",
+                "mai",
+                "mg",
+                "ms",
+                "ml",
+                "mt",
+                "mi",
+                "mr",
+                "mni_Mtei",
+                "mn",
+                "my",
+                "ne",
+                "nb",
+                "nn",
+                "oc",
+                "or",
+                "om",
+                "ps",
+                "fa",
+                "fil",
+                "pl",
+                "pt",
+                "pt_BR",
+                "pa",
+                "qu",
+                "ro",
+                "ru",
+                "sa",
+                "sc",
+                "gd",
+                "sr_Cyrl",
+                "sr_Latn",
+                "sr_Latn_ME",
+                "sn",
+                "sd",
+                "si",
+                "sk",
+                "sl",
+                "so",
+                "es",
+                "su",
+                "sw",
+                "sv",
+                "tl",
+                "tg",
+                "ta",
+                "tt",
+                "te",
+                "th",
+                "ti",
+                "tr",
+                "tk",
+                "ak",
+                "ug",
+                "uk",
+                "ur",
+                "uz_Cyrl",
+                "uz_Latn",
+                "vi",
+                "cy",
+                "xh",
+                "yi",
+                "yo",
+                "zu"
+            ]
+        },
+        {
+            "id": "list:direction-cases",
+            "value": [
+                [
+                    "LeftToRight",
+                    "ltr"
+                ],
+                [
+                    "RightToLeft",
+                    "rtl"
+                ]
+            ]
+        },
+        {
+            "id": "list:sort-by-cases",
+            "value": [
+                [
+                    "None",
+                    0
+                ],
+                [
+                    "Key",
+                    1
+                ],
+                [
+                    "Value",
+                    2
+                ]
+            ]
+        },
+        {
+            "id": "list:try-from:qwerty",
+            "value": null
+        },
+        {
+            "id": "list:try-from:",
+            "value": null
+        },
+        {
+            "id": "list:try-from:FR",
+            "value": null
+        },
+        {
+            "id": "list:try-from:fr_FR",
+            "value": null
+        },
+        {
+            "id": "list:try-from:0",
+            "value": null
+        },
+        {
+            "id": "list:try-from:_native",
+            "value": null
+        },
+        {
+            "id": "list:from:af",
+            "value": "Afrikaans"
+        },
+        {
+            "id": "list:from:sq",
+            "value": "Albanian"
+        },
+        {
+            "id": "list:from:am",
+            "value": "Amharic"
+        },
+        {
+            "id": "list:from:ar",
+            "value": "Arabic"
+        },
+        {
+            "id": "list:from:hy",
+            "value": "Armenian"
+        },
+        {
+            "id": "list:from:as",
+            "value": "Assamese"
+        },
+        {
+            "id": "list:from:az",
+            "value": "Azerbaijani"
+        },
+        {
+            "id": "list:from:bm",
+            "value": "Bambara"
+        },
+        {
+            "id": "list:from:eu",
+            "value": "Basque"
+        },
+        {
+            "id": "list:from:be",
+            "value": "Belarusian"
+        },
+        {
+            "id": "list:from:bn",
+            "value": "Bengali"
+        },
+        {
+            "id": "list:from:bho",
+            "value": "Bhojpuri"
+        },
+        {
+            "id": "list:from:bs",
+            "value": "Bosnian"
+        },
+        {
+            "id": "list:from:bg",
+            "value": "Bulgarian"
+        },
+        {
+            "id": "list:from:en_CA",
+            "value": "Canada"
+        },
+        {
+            "id": "list:from:ca",
+            "value": "Catalan"
+        },
+        {
+            "id": "list:from:ceb",
+            "value": "Cebuano"
+        },
+        {
+            "id": "list:from:km",
+            "value": "CentralKhmer"
+        },
+        {
+            "id": "list:from:zh_CN",
+            "value": "Chinese"
+        },
+        {
+            "id": "list:from:zh_HK",
+            "value": "ChineseHongKong"
+        },
+        {
+            "id": "list:from:zh_TW",
+            "value": "ChineseT"
+        },
+        {
+            "id": "list:from:hr",
+            "value": "Croatian"
+        },
+        {
+            "id": "list:from:cs",
+            "value": "Czech"
+        },
+        {
+            "id": "list:from:da",
+            "value": "Danish"
+        },
+        {
+            "id": "list:from:doi",
+            "value": "Dogri"
+        },
+        {
+            "id": "list:from:nl",
+            "value": "Dutch"
+        },
+        {
+            "id": "list:from:en",
+            "value": "English"
+        },
+        {
+            "id": "list:from:eo",
+            "value": "Esperanto"
+        },
+        {
+            "id": "list:from:et",
+            "value": "Estonian"
+        },
+        {
+            "id": "list:from:ee",
+            "value": "Ewe"
+        },
+        {
+            "id": "list:from:fi",
+            "value": "Finnish"
+        },
+        {
+            "id": "list:from:fr",
+            "value": "French"
+        },
+        {
+            "id": "list:from:fy",
+            "value": "Frisian"
+        },
+        {
+            "id": "list:from:gl",
+            "value": "Galician"
+        },
+        {
+            "id": "list:from:ka",
+            "value": "Georgian"
+        },
+        {
+            "id": "list:from:de",
+            "value": "German"
+        },
+        {
+            "id": "list:from:de_AT",
+            "value": "GermanAustria"
+        },
+        {
+            "id": "list:from:de_CH",
+            "value": "GermanSwitzerland"
+        },
+        {
+            "id": "list:from:el",
+            "value": "Greek"
+        },
+        {
+            "id": "list:from:gu",
+            "value": "Gujarati"
+        },
+        {
+            "id": "list:from:ht",
+            "value": "HaitianCreole"
+        },
+        {
+            "id": "list:from:ha",
+            "value": "Hausa"
+        },
+        {
+            "id": "list:from:haw",
+            "value": "Hawaiian"
+        },
+        {
+            "id": "list:from:he",
+            "value": "Hebrew"
+        },
+        {
+            "id": "list:from:hi",
+            "value": "Hindi"
+        },
+        {
+            "id": "list:from:hu",
+            "value": "Hungarian"
+        },
+        {
+            "id": "list:from:is",
+            "value": "Icelandic"
+        },
+        {
+            "id": "list:from:ig",
+            "value": "Igbo"
+        },
+        {
+            "id": "list:from:id",
+            "value": "Indonesian"
+        },
+        {
+            "id": "list:from:ga",
+            "value": "Irish"
+        },
+        {
+            "id": "list:from:it",
+            "value": "Italian"
+        },
+        {
+            "id": "list:from:ja",
+            "value": "Japanese"
+        },
+        {
+            "id": "list:from:kn",
+            "value": "Kannada"
+        },
+        {
+            "id": "list:from:kk",
+            "value": "Kazakh"
+        },
+        {
+            "id": "list:from:rw",
+            "value": "Kinyarwanda"
+        },
+        {
+            "id": "list:from:ko",
+            "value": "Korean"
+        },
+        {
+            "id": "list:from:ku",
+            "value": "Kurdish"
+        },
+        {
+            "id": "list:from:ckb",
+            "value": "KurdishSorani"
+        },
+        {
+            "id": "list:from:ky",
+            "value": "Kyrgyz"
+        },
+        {
+            "id": "list:from:lo",
+            "value": "Lao"
+        },
+        {
+            "id": "list:from:lv",
+            "value": "Latvian"
+        },
+        {
+            "id": "list:from:ln",
+            "value": "Lingala"
+        },
+        {
+            "id": "list:from:lt",
+            "value": "Lithuanian"
+        },
+        {
+            "id": "list:from:lg",
+            "value": "Luganda"
+        },
+        {
+            "id": "list:from:lb",
+            "value": "Luxembourgish"
+        },
+        {
+            "id": "list:from:mk",
+            "value": "Macedonian"
+        },
+        {
+            "id": "list:from:mai",
+            "value": "Maithili"
+        },
+        {
+            "id": "list:from:mg",
+            "value": "Malagasy"
+        },
+        {
+            "id": "list:from:ms",
+            "value": "Malay"
+        },
+        {
+            "id": "list:from:ml",
+            "value": "Malayalam"
+        },
+        {
+            "id": "list:from:mt",
+            "value": "Maltese"
+        },
+        {
+            "id": "list:from:mi",
+            "value": "Maori"
+        },
+        {
+            "id": "list:from:mr",
+            "value": "Marathi"
+        },
+        {
+            "id": "list:from:mni_Mtei",
+            "value": "MeiteilonManipuri"
+        },
+        {
+            "id": "list:from:mn",
+            "value": "Mongolian"
+        },
+        {
+            "id": "list:from:my",
+            "value": "MyanmarBurmese"
+        },
+        {
+            "id": "list:from:ne",
+            "value": "Nepali"
+        },
+        {
+            "id": "list:from:nb",
+            "value": "NorwegianBokmal"
+        },
+        {
+            "id": "list:from:nn",
+            "value": "NorwegianNynorsk"
+        },
+        {
+            "id": "list:from:oc",
+            "value": "Occitan"
+        },
+        {
+            "id": "list:from:or",
+            "value": "OdiaOriya"
+        },
+        {
+            "id": "list:from:om",
+            "value": "Oromo"
+        },
+        {
+            "id": "list:from:ps",
+            "value": "Pashto"
+        },
+        {
+            "id": "list:from:fa",
+            "value": "Persian"
+        },
+        {
+            "id": "list:from:fil",
+            "value": "Pilipino"
+        },
+        {
+            "id": "list:from:pl",
+            "value": "Polish"
+        },
+        {
+            "id": "list:from:pt",
+            "value": "Portuguese"
+        },
+        {
+            "id": "list:from:pt_BR",
+            "value": "PortugueseBrazil"
+        },
+        {
+            "id": "list:from:pa",
+            "value": "Punjabi"
+        },
+        {
+            "id": "list:from:qu",
+            "value": "Quechua"
+        },
+        {
+            "id": "list:from:ro",
+            "value": "Romanian"
+        },
+        {
+            "id": "list:from:ru",
+            "value": "Russian"
+        },
+        {
+            "id": "list:from:sa",
+            "value": "Sanskrit"
+        },
+        {
+            "id": "list:from:sc",
+            "value": "Sardinian"
+        },
+        {
+            "id": "list:from:gd",
+            "value": "ScotsGaelic"
+        },
+        {
+            "id": "list:from:sr_Cyrl",
+            "value": "SerbianCyrillic"
+        },
+        {
+            "id": "list:from:sr_Latn",
+            "value": "SerbianLatin"
+        },
+        {
+            "id": "list:from:sr_Latn_ME",
+            "value": "SerbianMontenegrin"
+        },
+        {
+            "id": "list:from:sn",
+            "value": "Shona"
+        },
+        {
+            "id": "list:from:sd",
+            "value": "Sindhi"
+        },
+        {
+            "id": "list:from:si",
+            "value": "Sinhala"
+        },
+        {
+            "id": "list:from:sk",
+            "value": "Slovak"
+        },
+        {
+            "id": "list:from:sl",
+            "value": "Slovenian"
+        },
+        {
+            "id": "list:from:so",
+            "value": "Somali"
+        },
+        {
+            "id": "list:from:es",
+            "value": "Spanish"
+        },
+        {
+            "id": "list:from:su",
+            "value": "Sundanese"
+        },
+        {
+            "id": "list:from:sw",
+            "value": "Swahili"
+        },
+        {
+            "id": "list:from:sv",
+            "value": "Swedish"
+        },
+        {
+            "id": "list:from:tl",
+            "value": "Tagalog"
+        },
+        {
+            "id": "list:from:tg",
+            "value": "Tajik"
+        },
+        {
+            "id": "list:from:ta",
+            "value": "Tamil"
+        },
+        {
+            "id": "list:from:tt",
+            "value": "Tatar"
+        },
+        {
+            "id": "list:from:te",
+            "value": "Telugu"
+        },
+        {
+            "id": "list:from:th",
+            "value": "Thai"
+        },
+        {
+            "id": "list:from:ti",
+            "value": "Tigrinya"
+        },
+        {
+            "id": "list:from:tr",
+            "value": "Turkish"
+        },
+        {
+            "id": "list:from:tk",
+            "value": "Turkmen"
+        },
+        {
+            "id": "list:from:ak",
+            "value": "TwiAkan"
+        },
+        {
+            "id": "list:from:ug",
+            "value": "Uighur"
+        },
+        {
+            "id": "list:from:uk",
+            "value": "Ukrainian"
+        },
+        {
+            "id": "list:from:ur",
+            "value": "Urdu"
+        },
+        {
+            "id": "list:from:uz_Cyrl",
+            "value": "UzbekCyrillic"
+        },
+        {
+            "id": "list:from:uz_Latn",
+            "value": "UzbekLatin"
+        },
+        {
+            "id": "list:from:vi",
+            "value": "Vietnamese"
+        },
+        {
+            "id": "list:from:cy",
+            "value": "Welsh"
+        },
+        {
+            "id": "list:from:xh",
+            "value": "Xhosa"
+        },
+        {
+            "id": "list:from:yi",
+            "value": "Yiddish"
+        },
+        {
+            "id": "list:from:yo",
+            "value": "Yoruba"
+        },
+        {
+            "id": "list:from:zu",
+            "value": "Zulu"
+        },
+        {
+            "id": "list:from:unknown",
+            "value": {
+                "ok": false,
+                "error": "ValueError",
+                "message": "\"qwerty\" is not a valid backing value for enum LaravelLang\\LocaleList\\Locale"
+            }
+        }
+    ]
+}

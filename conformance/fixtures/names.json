@@ -1,0 +1,334 @@
+{
+    "cases": [
+        {
+            "id": "names:one:en:en",
+            "value": {
+                "ok": true,
+                "value": {
+                    "code": "en",
+                    "alias": "en",
+                    "native": "English",
+                    "localized": "English"
+                }
+            }
+        },
+        {
+            "id": "names:one:en:_native",
+            "value": {
+                "ok": false,
+                "error": "ErrorException",
+                "message": "Undefined array key \"_native\""
+            }
+        },
+        {
+            "id": "names:one:en:fr",
+            "value": {
+                "ok": true,
+                "value": {
+                    "code": "fr",
+                    "alias": "fr",
+                    "native": "Français",
+                    "localized": "French"
+                }
+            }
+        },
+        {
+            "id": "names:one:en:de_CH",
+            "value": {
+                "ok": true,
+                "value": {
+                    "code": "de_CH",
+                    "alias": "de_CH",
+                    "native": "Deutsch (Schweiz)",
+                    "localized": "German (Switzerland)"
+                }
+            }
+        },
+        {
+            "id": "names:one:en:qwerty",
+            "value": {
+                "ok": false,
+                "error": "ErrorException",
+                "message": "Undefined array key \"qwerty\""
+            }
+        },
+        {
+            "id": "names:one:en:../data/de",
+            "value": {
+                "ok": false,
+                "error": "ErrorException",
+                "message": "Undefined array key \"../data/de\""
+            }
+        },
+        {
+            "id": "names:one:en:",
+            "value": {
+                "ok": false,
+                "error": "ErrorException",
+                "message": "Undefined array key \"_native\""
+            }
+        },
+        {
+            "id": "names:one:_native:en",
+            "value": {
+                "ok": true,
+                "value": {
+                    "code": "en",
+                    "alias": "en",
+                    "native": "English",
+                    "localized": "English"
+                }
+            }
+        },
+        {
+            "id": "names:one:_native:_native",
+            "value": {
+                "ok": false,
+                "error": "ErrorException",
+                "message": "Undefined array key \"_native\""
+            }
+        },
+        {
+            "id": "names:one:_native:fr",
+            "value": {
+                "ok": true,
+                "value": {
+                    "code": "fr",
+                    "alias": "fr",
+                    "native": "Français",
+                    "localized": "Français"
+                }
+            }
+        },
+        {
+            "id": "names:one:_native:de_CH",
+            "value": {
+                "ok": true,
+                "value": {
+                    "code": "de_CH",
+                    "alias": "de_CH",
+                    "native": "Deutsch (Schweiz)",
+                    "localized": "Deutsch (Schweiz)"
+                }
+            }
+        },
+        {
+            "id": "names:one:_native:qwerty",
+            "value": {
+                "ok": false,
+                "error": "ErrorException",
+                "message": "Undefined array key \"qwerty\""
+            }
+        },
+        {
+            "id": "names:one:_native:../data/de",
+            "value": {
+                "ok": false,
+                "error": "ErrorException",
+                "message": "Undefined array key \"../data/de\""
+            }
+        },
+        {
+            "id": "names:one:_native:",
+            "value": {
+                "ok": false,
+                "error": "ErrorException",
+                "message": "Undefined array key \"_native\""
+            }
+        },
+        {
+            "id": "names:one:de:en",
+            "value": {
+                "ok": true,
+                "value": {
+                    "code": "en",
+                    "alias": "en",
+                    "native": "English",
+                    "localized": "Englisch"
+                }
+            }
+        },
+        {
+            "id": "names:one:de:_native",
+            "value": {
+                "ok": false,
+                "error": "ErrorException",
+                "message": "Undefined array key \"_native\""
+            }
+        },
+        {
+            "id": "names:one:de:fr",
+            "value": {
+                "ok": true,
+                "value": {
+                    "code": "fr",
+                    "alias": "fr",
+                    "native": "Français",
+                    "localized": "Französisch"
+                }
+            }
+        },
+        {
+            "id": "names:one:de:de_CH",
+            "value": {
+                "ok": true,
+                "value": {
+                    "code": "de_CH",
+                    "alias": "de_CH",
+                    "native": "Deutsch (Schweiz)",
+                    "localized": "Deutsch (Schweiz)"
+                }
+            }
+        },
+        {
+            "id": "names:one:de:qwerty",
+            "value": {
+                "ok": false,
+                "error": "ErrorException",
+                "message": "Undefined array key \"qwerty\""
+            }
+        },
+        {
+            "id": "names:one:de:../data/de",
+            "value": {
+                "ok": false,
+                "error": "ErrorException",
+                "message": "Undefined array key \"../data/de\""
+            }
+        },
+        {
+            "id": "names:one:de:",
+            "value": {
+                "ok": false,
+                "error": "ErrorException",
+                "message": "Undefined array key \"_native\""
+            }
+        },
+        {
+            "id": "names:one:fr:en",
+            "value": {
+                "ok": true,
+                "value": {
+                    "code": "en",
+                    "alias": "en",
+                    "native": "English",
+                    "localized": "Anglais"
+                }
+            }
+        },
+        {
+            "id": "names:one:fr:_native",
+            "value": {
+                "ok": false,
+                "error": "ErrorException",
+                "message": "Undefined array key \"_native\""
+            }
+        },
+        {
+            "id": "names:one:fr:fr",
+            "value": {
+                "ok": true,
+                "value": {
+                    "code": "fr",
+                    "alias": "fr",
+                    "native": "Français",
+                    "localized": "Français"
+                }
+            }
+        },
+        {
+            "id": "names:one:fr:de_CH",
+            "value": {
+                "ok": true,
+                "value": {
+                    "code": "de_CH",
+                    "alias": "de_CH",
+                    "native": "Deutsch (Schweiz)",
+                    "localized": "Allemand (Suisse)"
+                }
+            }
+        },
+        {
+            "id": "names:one:fr:qwerty",
+            "value": {
+                "ok": false,
+                "error": "ErrorException",
+                "message": "Undefined array key \"qwerty\""
+            }
+        },
+        {
+            "id": "names:one:fr:../data/de",
+            "value": {
+                "ok": false,
+                "error": "ErrorException",
+                "message": "Undefined array key \"../data/de\""
+            }
+        },
+        {
+            "id": "names:one:fr:",
+            "value": {
+                "ok": false,
+                "error": "ErrorException",
+                "message": "Undefined array key \"_native\""
+            }
+        },
+        {
+            "id": "names:one:enum:enum",
+            "value": {
+                "code": "fr",
+                "alias": "fr",
+                "native": "Français",
+                "localized": "Französisch"
+            }
+        },
+        {
+            "id": "names:one:null:enum",
+            "value": {
+                "code": "fr",
+                "alias": "fr",
+                "native": "Français",
+                "localized": "Français"
+            }
+        },
+        {
+            "id": "names:one:empty-equals-native",
+            "value": {
+                "ok": false,
+                "error": "LaravelLang\\Exceptions\\UnknownLocaleException",
+                "message": "Unknown locale: "
+            }
+        },
+        {
+            "id": "names:all-unknown:",
+            "value": {
+                "ok": false,
+                "error": "LaravelLang\\Exceptions\\UnknownLocaleException",
+                "message": "Unknown locale: "
+            }
+        },
+        {
+            "id": "names:all-unknown:qwerty",
+            "value": {
+                "ok": false,
+                "error": "LaravelLang\\Exceptions\\UnknownLocaleException",
+                "message": "Unknown locale: qwerty"
+            }
+        },
+        {
+            "id": "names:all-unknown:../data/de",
+            "value": {
+                "ok": false,
+                "error": "LaravelLang\\Exceptions\\UnknownLocaleException",
+                "message": "Unknown locale: ../data/de"
+            }
+        },
+        {
+            "id": "names:all-unknown:0",
+            "value": {
+                "ok": false,
+                "error": "LaravelLang\\Exceptions\\UnknownLocaleException",
+                "message": "Unknown locale: 0"
+            }
+        }
+    ]
+}

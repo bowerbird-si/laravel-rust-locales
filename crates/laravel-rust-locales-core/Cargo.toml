@@ -1,0 +1,27 @@
+[package]
+name = "laravel-rust-locales-core"
+description = "Framework-free core of laravel-rust-locales: the Locale enum, the native and localized names of every Laravel-Lang locale, and the service that lists available, installed and protected locales. Community package, not affiliated with Laravel."
+documentation = "https://docs.rs/laravel-rust-locales-core"
+readme = "README.md"
+keywords = ["laravel", "locales", "laravel-lang", "locale-list", "native-locale-names"]
+categories = ["web-programming", "internationalization"]
+include = ["src/**", "data/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[dependencies]
+flate2 = "1"
+serde = "1"
+serde_json = "1"
+thiserror = "2"
+
+[dev-dependencies]
+serde_json = "1"
+
+[lints]
+workspace = true

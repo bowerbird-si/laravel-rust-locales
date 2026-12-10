@@ -9,13 +9,29 @@ commit = "bb32600286b8a9ee522a0b396f67b86ffd01d6e2"     # the full commit SHA of
 license = "MIT"
 url = "https://github.com/Laravel-Lang/locales"
 
+# The port also follows three more packages of the same project, all MIT:
+#
+#   laravel-lang/locale-list           20.2.0  a8c832b7f5c0eadc649c075c25f84be811348a6a
+#   laravel-lang/native-locale-names    2.10.0  29d247897855a7bff9910090c94a262e7933d86d
+#   laravel-lang/locale-names           20.2.0  b8521fc08533b6f106d31513517327d9f54a4ced
+#
+# `conformance/fixtures/manifest.json` repeats the four commits.
+
 [environment]
 # The normative PHP environment, pinned by digest. Fixtures generated elsewhere are not committed.
-image = "dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814"
-php = "8.4"
+image = "dunglas/frankenphp:1.13.1-php8.5-bookworm@sha256:0e36938ef0ec00d872c1cbadecf3fdcea15e445b9d86e0f2fc8ab07ed17686de"
+php = "8.5"
 
 [environment.packages]
+"laravel/framework" = "v13.45.0"
+"laravel-lang/config" = "20.2.0"
+"laravel-lang/exceptions" = "20.2.0"
+"laravel-lang/filesystem" = "20.2.0"
+"laravel-lang/library" = "20.2.0"
+"laravel-lang/locale-list" = "20.2.0"
+"laravel-lang/locale-names" = "20.2.0"
 "laravel-lang/locales" = "20.2.0"
+"laravel-lang/native-locale-names" = "2.10.0"
 
 [regenerate]
 setup = "install-php-extensions @composer >/dev/null"
@@ -23,19 +39,468 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 0
+# The counting rule is in conformance/README.md.
+count = 3592
 source = "self"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-10
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
-# See the php-parity skill.
+# Test paths, in full:
+#   core/tests = crates/laravel-rust-locales-core/tests/conformance.rs
+#   adapter    = crates/laravel-rust-locales/tests/laravel_adapter.rs
+#
+# A sweep case is `<group>:<subject>:<detail>`: every display locale (`native:fr:key`), every
+# enum case (`locales:plain:set:enum:fr`) or every scenario (`locales:aliases:installed:aliased`).
+
+# --- native-locale-names 2.10.0 ---
+
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of laravel-lang/locales"
-status = "planned"
+id = "native.get"
+upstream = "LocaleNames::get($locale = null, $sortBy = SortBy::None)"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::native_names_match_php_in_every_file_and_order",
+    "crates/laravel-rust-locales-core/tests/conformance.rs::native_names_edge_cases_match_php",
+    "conformance/fixtures/native.jsonl#native:fr:none",
+    "conformance/fixtures/native.json#native:get:null:none",
+    "conformance/fixtures/native.json#native:get:zero:none",
+    "conformance/fixtures/native.json#native:get:unknown:none",
+]
 core = true
+
+[[ability]]
+id = "native.get.sort-key"
+upstream = "LocaleNames::get($locale, SortBy::Key): ksort"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::native_names_match_php_in_every_file_and_order",
+    "crates/laravel-rust-locales-core/tests/conformance.rs::native_names_edge_cases_match_php",
+    "conformance/fixtures/native.jsonl#native:fr:key",
+    "conformance/fixtures/native.json#native:get:enum:key",
+]
+
+[[ability]]
+id = "native.get.sort-value"
+upstream = "LocaleNames::get($locale, SortBy::Value): asort"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::native_names_match_php_in_every_file_and_order",
+    "crates/laravel-rust-locales-core/tests/conformance.rs::native_names_edge_cases_match_php",
+    "conformance/fixtures/native.jsonl#native:en:value",
+    "conformance/fixtures/native.jsonl#native:_native:value",
+]
+
+[[ability]]
+id = "native.sort-by-enum"
+upstream = "NativeLocaleNames\\Enums\\SortBy: None, Key, Value"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locale_enum_matches_php",
+    "conformance/fixtures/list.json#list:sort-by-cases",
+]
+
+[[ability]]
+id = "native.default"
+upstream = "LocaleNames::$default: the file an empty or unknown locale falls back to"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::native_names_edge_cases_match_php",
+    "conformance/fixtures/native.json#native:default-changed:null",
+    "conformance/fixtures/native.json#native:default-changed:unknown-is-french",
+    "conformance/fixtures/native.json#native:default-changed:null-key",
+]
+
+[[ability]]
+id = "native.path"
+upstream = "Helpers\\Path::resolve($locale, $real = true), Helpers\\Path::exists($locale)"
+status = "diverged"
+reason = "The names are compiled into the binary, so there is no file to resolve or look for. An empty or unknown locale gives the default list, as PHP's fallback to the default file does. A path in the locale, such as `../data/en`, reaches another file in PHP and gives the default list here."
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::file_helpers_differ_from_php",
+    "conformance/fixtures/native.json#native:path-exists:en",
+    "conformance/fixtures/native.json#native:get:path",
+]
+
+[[ability]]
+id = "native.arr"
+upstream = "Helpers\\Arr::sortBy($array, $sortBy), Arr::sort($array), Arr::ksort($array)"
+status = "diverged"
+reason = "The helpers wrap PHP's asort and ksort for any array. Rust slices sort themselves, so the port has no wrapper; SortBy gives the same three orders to the names."
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::file_helpers_differ_from_php",
+    "conformance/fixtures/native.json#native:arr-sort-by-value",
+]
+
+[[ability]]
+id = "native.filesystem"
+upstream = "Services\\Filesystem::load($path), Services\\Filesystem::store($path, $content)"
+status = "diverged"
+reason = "They read and write the upstream's JSON files, which its CLDR collector produces. The port embeds the same data with scripts/embed-data and reads no file at runtime."
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::file_helpers_differ_from_php",
+    "conformance/fixtures/native.json#native:filesystem-load-missing",
+]
+
+# --- locale-list 20.2.0 ---
+
+[[ability]]
+id = "list.locale.enum"
+upstream = "Locale: 129 cases, ->value, Locale::from(), Locale::tryFrom()"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locale_enum_matches_php",
+    "conformance/fixtures/list.json#list:locale-cases",
+    "conformance/fixtures/list.json#list:try-from:qwerty",
+    "conformance/fixtures/list.json#list:from:fr",
+    "conformance/fixtures/list.json#list:from:unknown",
+]
+core = true
+
+[[ability]]
+id = "list.locale.values"
+upstream = "Locale::values()"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locale_enum_matches_php",
+    "conformance/fixtures/list.json#list:locale-values",
+]
+
+[[ability]]
+id = "list.locale.collection"
+upstream = "Locale::collection(bool $values = true)"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locale_enum_matches_php",
+    "conformance/fixtures/list.json#list:locale-collection-values",
+    "conformance/fixtures/list.json#list:locale-collection-cases",
+    "conformance/fixtures/list.json#list:locale-collection-default",
+]
+
+[[ability]]
+id = "list.direction.enum"
+upstream = "Direction: LeftToRight = 'ltr', RightToLeft = 'rtl'"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locale_enum_matches_php",
+    "conformance/fixtures/list.json#list:direction-cases",
+]
+
+# --- locale-names 20.2.0 ---
+
+[[ability]]
+id = "names.data"
+upstream = "LocaleNames\\LocaleData: code, alias, native, localized"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::names_one_matches_php",
+    "conformance/fixtures/names.json#names:one:de:fr",
+    "conformance/fixtures/names_aliases.json#names:one-aliases:de:fr",
+]
+core = true
+
+[[ability]]
+id = "names.one"
+upstream = "LocaleNames::one($forLocale, $locale)"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::names_one_matches_php",
+    "conformance/fixtures/names.json#names:one:de:_native",
+    "conformance/fixtures/names.json#names:one:enum:enum",
+    "conformance/fixtures/names_aliases.json#names:one-aliases:de_DE:fr_FR",
+]
+
+[[ability]]
+id = "names.all"
+upstream = "LocaleNames::all($forLocale, $direction = null)"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::names_all_matches_php_for_every_display_locale",
+    "crates/laravel-rust-locales-core/tests/conformance.rs::names_one_matches_php",
+    "conformance/fixtures/names.jsonl#names:all:fr",
+    "conformance/fixtures/names.jsonl#names:sorted:fr:descending",
+    "conformance/fixtures/names.json#names:all-unknown:qwerty",
+    "conformance/fixtures/names_aliases.json#names:all-aliases:de_DE:fr",
+]
+
+# --- locales 20.2.0 ---
+
+[[ability]]
+id = "locales.service"
+upstream = "Facades\\Locales and Services\\MainService, resolved from the container"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales/tests/laravel_adapter.rs::provider_registers_the_service",
+    "crates/laravel-rust-locales/tests/laravel_adapter.rs::helpers_match_the_facade",
+]
+core = true
+
+[[ability]]
+id = "locales.available"
+upstream = "Locales::available(bool $aliased = true)"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_scenarios_match_php",
+    "conformance/fixtures/locales.jsonl#locales:plain:available:aliased",
+    "conformance/fixtures/locales.jsonl#locales:aliases:available:canonical",
+]
+core = true
+
+[[ability]]
+id = "locales.installed"
+upstream = "Locales::installed(bool $aliased = true): lang/* and lang/vendor/*/*.json, and the protected locales"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_scenarios_match_php",
+    "crates/laravel-rust-locales/tests/laravel_adapter.rs::helpers_match_the_facade",
+    "conformance/fixtures/locales.jsonl#locales:installed:installed:aliased",
+    "conformance/fixtures/locales.jsonl#locales:aliases:installed:canonical",
+]
+core = true
+
+[[ability]]
+id = "locales.uninstalled"
+upstream = "Locales::uninstalled(bool $aliased = true)"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_scenarios_match_php",
+    "conformance/fixtures/locales.jsonl#locales:installed:uninstalled:aliased",
+]
+core = true
+
+[[ability]]
+id = "locales.protects"
+upstream = "Locales::protects(bool $aliased = true)"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_scenarios_match_php",
+    "conformance/fixtures/locales.jsonl#locales:null-fallback:protects:canonical",
+    "conformance/fixtures/locales.jsonl#locales:aliases:protects:aliased",
+]
+core = true
+
+[[ability]]
+id = "locales.current"
+upstream = "Locales::current(bool $aliased = true)"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_scenarios_match_php",
+    "crates/laravel-rust-locales/tests/laravel_adapter.rs::set_changes_the_locale_of_the_request",
+    "conformance/fixtures/locales.jsonl#locales:unknown:current:aliased",
+    "conformance/fixtures/locales.jsonl#locales:aliases:current:canonical",
+]
+core = true
+
+[[ability]]
+id = "locales.fallback"
+upstream = "Locales::fallback(bool $aliased = true)"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_scenarios_match_php",
+    "conformance/fixtures/locales.jsonl#locales:unknown:fallback:canonical",
+    "conformance/fixtures/locales.jsonl#locales:null-fallback:fallback:aliased",
+]
+core = true
+
+[[ability]]
+id = "locales.is-available"
+upstream = "Locales::isAvailable(Locale|LocaleData|string|null $locale)"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_scenarios_match_php",
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_sweeps_match_php",
+    "conformance/fixtures/locales.jsonl#locales:aliases:isAvailable:fr_FR",
+    "conformance/fixtures/locales.jsonl#locales:installed:isAvailable:data-fr",
+    "conformance/fixtures/locales.jsonl#locales:plain:is-available:enum:fr",
+]
+core = true
+
+[[ability]]
+id = "locales.is-installed"
+upstream = "Locales::isInstalled(Locale|LocaleData|string|null $locale)"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_scenarios_match_php",
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_sweeps_match_php",
+    "conformance/fixtures/locales.jsonl#locales:all-installed:is-installed:enum:sv",
+    "conformance/fixtures/locales.jsonl#locales:aliases:isInstalled:de-CH",
+]
+core = true
+
+[[ability]]
+id = "locales.is-protected"
+upstream = "Locales::isProtected(Locale|LocaleData|string|null $locale)"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_scenarios_match_php",
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_sweeps_match_php",
+    "conformance/fixtures/locales.jsonl#locales:all-installed:is-protected:enum:zu",
+    "conformance/fixtures/locales.jsonl#locales:aliases:isProtected:de-CH",
+]
+
+[[ability]]
+id = "locales.info"
+upstream = "Locales::info(Locale|LocaleData|string|null $locale = null), UnknownLocaleException"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_scenarios_match_php",
+    "crates/laravel-rust-locales/tests/laravel_adapter.rs::helpers_match_the_facade",
+    "conformance/fixtures/locales.jsonl#locales:info-display:info:fr",
+    "conformance/fixtures/locales.jsonl#locales:info-display:info:default",
+    "conformance/fixtures/locales.jsonl#locales:aliases:info:de-CH",
+    "conformance/fixtures/locales.jsonl#locales:plain:info:unknown",
+]
+core = true
+
+[[ability]]
+id = "locales.set"
+upstream = "Locales::set(Locale|LocaleData|string|null $locale), and the LocaleUpdated event"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_scenarios_match_php",
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_sweeps_match_php",
+    "crates/laravel-rust-locales/tests/laravel_adapter.rs::set_changes_the_locale_of_the_request",
+    "conformance/fixtures/locales.jsonl#locales:installed:set:en",
+    "conformance/fixtures/locales.jsonl#locales:aliases:set:de-CH",
+    "conformance/fixtures/locales.jsonl#locales:installed:set:unknown",
+    "conformance/fixtures/locales.jsonl#locales:all-installed:set:enum:sv",
+]
+core = true
+
+[[ability]]
+id = "locales.reload"
+upstream = "Locales::reload(): forgets the translator instance"
+status = "diverged"
+reason = "PHP forgets the application's translator, so the next translation reads the files again. The names are compiled into the binary and the framework has no translator, so there is nothing to reload and the port has no reload()."
+tests = [
+    "conformance/fixtures/locales.jsonl#locales:plain:reload",
+]
+
+[[ability]]
+id = "locales.from-alias"
+upstream = "Locales::fromAlias(Locale|LocaleData|string|null $locale = null)"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_scenarios_match_php",
+    "conformance/fixtures/locales.jsonl#locales:aliases:fromAlias:de-CH",
+    "conformance/fixtures/locales.jsonl#locales:aliases:fromAlias:data-fr",
+    "conformance/fixtures/locales.jsonl#locales:installed:fromAlias:null",
+]
+core = true
+
+[[ability]]
+id = "locales.to-alias"
+upstream = "Locales::toAlias(Locale|LocaleData|string|null $locale = null)"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_scenarios_match_php",
+    "conformance/fixtures/locales.jsonl#locales:aliases:toAlias:de_CH",
+    "conformance/fixtures/locales.jsonl#locales:aliases:toAlias:data-fr",
+    "conformance/fixtures/locales.jsonl#locales:installed:toAlias:empty",
+]
+core = true
+
+[[ability]]
+id = "locales.accepts-input"
+upstream = "Locales::acceptsInput(mixed $value)"
+status = "diverged"
+reason = "PHP checks whether an untyped value is one of the four types the service takes. In Rust the argument has the type LocaleArg, so every argument is accepted input and there is nothing to check."
+tests = [
+    "conformance/fixtures/normalize.json#normalize:array:6",
+]
+
+[[ability]]
+id = "locales.normalize"
+upstream = "Locales::normalize(mixed $value): the code of a Locale, a LocaleData or a string, and null for anything else"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::normalize_matches_php",
+    "conformance/fixtures/normalize.json#normalize:LaravelLang\\LocaleList\\Locale:1",
+    "conformance/fixtures/normalize.json#normalize:string:4",
+]
+
+[[ability]]
+id = "locales.data"
+upstream = "Locales::data(): Services\\DataService"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_scenarios_match_php",
+    "crates/laravel-rust-locales/tests/laravel_adapter.rs::helpers_match_the_facade",
+    "conformance/fixtures/locales.jsonl#locales:info-display:data:installed",
+]
+core = true
+
+[[ability]]
+id = "locales.data.available"
+upstream = "DataService::available()"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_scenarios_match_php",
+    "conformance/fixtures/locales.jsonl#locales:info-display:data:available",
+]
+
+[[ability]]
+id = "locales.data.current"
+upstream = "DataService::current()"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_scenarios_match_php",
+    "conformance/fixtures/locales.jsonl#locales:aliases:data:current",
+]
+
+[[ability]]
+id = "locales.data.fallback"
+upstream = "DataService::fallback()"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_scenarios_match_php",
+    "conformance/fixtures/locales.jsonl#locales:unknown:data:fallback",
+]
+
+[[ability]]
+id = "locales.data.installed"
+upstream = "DataService::installed()"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_scenarios_match_php",
+    "conformance/fixtures/locales.jsonl#locales:aliases:data:installed",
+]
+
+[[ability]]
+id = "locales.data.protects"
+upstream = "DataService::protects()"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_scenarios_match_php",
+    "conformance/fixtures/locales.jsonl#locales:installed:data:protects",
+]
+
+[[ability]]
+id = "locales.data.uninstalled"
+upstream = "DataService::uninstalled()"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_scenarios_match_php",
+    "conformance/fixtures/locales.jsonl#locales:plain:data:uninstalled",
+]
+
+[[ability]]
+id = "locales.config.aliases"
+upstream = "config('localization_main.aliases'), default [], read by AliasLangConfig::from() and AliasLangConfig::to()"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::locales_scenarios_match_php",
+    "crates/laravel-rust-locales/tests/laravel_adapter.rs::aliases_come_from_the_configuration",
+    "conformance/fixtures/locales.jsonl#locales:aliases:toAlias:fr",
+    "conformance/fixtures/locales.jsonl#locales:installed:toAlias:fr",
+]
+
+[[ability]]
+id = "locales.installed.outside-root"
+upstream = "Locales::installed() with a lang directory outside base_path() throws SourcePathException"
+status = "diverged"
+reason = "PHP refuses a language directory that leaves the project root, because its filesystem helper also writes and deletes there. The port lists the directory the application configures and opens no file, so it refuses no path."
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::installed_reads_any_directory_it_is_given",
+]

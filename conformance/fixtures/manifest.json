@@ -1,0 +1,23 @@
+{
+    "generator": "conformance/php/generate.php",
+    "php": "8.5.12",
+    "packages": {
+        "laravel-lang/config": "20.2.0",
+        "laravel-lang/exceptions": "20.2.0",
+        "laravel-lang/filesystem": "20.2.0",
+        "laravel-lang/library": "20.2.0",
+        "laravel-lang/locale-list": "20.2.0",
+        "laravel-lang/locale-names": "20.2.0",
+        "laravel-lang/locales": "20.2.0",
+        "laravel-lang/native-locale-names": "2.10.0",
+        "laravel/framework": "v13.45.0"
+    },
+    "upstream_commits": {
+        "laravel-lang/native-locale-names": "29d247897855a7bff9910090c94a262e7933d86d",
+        "laravel-lang/locale-list": "a8c832b7f5c0eadc649c075c25f84be811348a6a",
+        "laravel-lang/locales": "bb32600286b8a9ee522a0b396f67b86ffd01d6e2",
+        "laravel-lang/locale-names": "b8521fc08533b6f106d31513517327d9f54a4ced"
+    },
+    "format_version": 1,
+    "cases": 3592
+}

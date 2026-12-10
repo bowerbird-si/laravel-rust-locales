@@ -1,0 +1,342 @@
+{
+    "methods": [
+        {
+            "method": "LaravelLang\\LocaleList\\Locale::cases",
+            "parameters": [],
+            "return": "array"
+        },
+        {
+            "method": "LaravelLang\\LocaleList\\Locale::from",
+            "parameters": [
+                "$value"
+            ],
+            "return": "static"
+        },
+        {
+            "method": "LaravelLang\\LocaleList\\Locale::tryFrom",
+            "parameters": [
+                "$value"
+            ],
+            "return": "?static"
+        },
+        {
+            "method": "LaravelLang\\LocaleList\\Locale::values",
+            "parameters": [],
+            "return": "array"
+        },
+        {
+            "method": "LaravelLang\\LocaleList\\Locale::collection",
+            "parameters": [
+                "$values"
+            ],
+            "return": "Illuminate\\Support\\Collection"
+        },
+        {
+            "method": "LaravelLang\\LocaleList\\Direction::cases",
+            "parameters": [],
+            "return": "array"
+        },
+        {
+            "method": "LaravelLang\\LocaleList\\Direction::from",
+            "parameters": [
+                "$value"
+            ],
+            "return": "static"
+        },
+        {
+            "method": "LaravelLang\\LocaleList\\Direction::tryFrom",
+            "parameters": [
+                "$value"
+            ],
+            "return": "?static"
+        },
+        {
+            "method": "LaravelLang\\NativeLocaleNames\\Enums\\SortBy::cases",
+            "parameters": [],
+            "return": "array"
+        },
+        {
+            "method": "LaravelLang\\NativeLocaleNames\\Enums\\SortBy::from",
+            "parameters": [
+                "$value"
+            ],
+            "return": "static"
+        },
+        {
+            "method": "LaravelLang\\NativeLocaleNames\\Enums\\SortBy::tryFrom",
+            "parameters": [
+                "$value"
+            ],
+            "return": "?static"
+        },
+        {
+            "method": "LaravelLang\\NativeLocaleNames\\Helpers\\Arr::sortBy",
+            "parameters": [
+                "$array",
+                "$sortBy"
+            ],
+            "return": "array"
+        },
+        {
+            "method": "LaravelLang\\NativeLocaleNames\\Helpers\\Arr::sort",
+            "parameters": [
+                "$array"
+            ],
+            "return": "array"
+        },
+        {
+            "method": "LaravelLang\\NativeLocaleNames\\Helpers\\Arr::ksort",
+            "parameters": [
+                "$array"
+            ],
+            "return": "array"
+        },
+        {
+            "method": "LaravelLang\\NativeLocaleNames\\Helpers\\Path::resolve",
+            "parameters": [
+                "$locale",
+                "$real"
+            ],
+            "return": "string|bool"
+        },
+        {
+            "method": "LaravelLang\\NativeLocaleNames\\Helpers\\Path::exists",
+            "parameters": [
+                "$locale"
+            ],
+            "return": "bool"
+        },
+        {
+            "method": "LaravelLang\\NativeLocaleNames\\Services\\Filesystem::load",
+            "parameters": [
+                "$path"
+            ],
+            "return": "array"
+        },
+        {
+            "method": "LaravelLang\\NativeLocaleNames\\Services\\Filesystem::store",
+            "parameters": [
+                "$path",
+                "$content"
+            ],
+            "return": "void"
+        },
+        {
+            "method": "LaravelLang\\NativeLocaleNames\\LocaleNames::get",
+            "parameters": [
+                "$locale",
+                "$sortBy"
+            ],
+            "return": "array"
+        },
+        {
+            "method": "LaravelLang\\LocaleNames\\LocaleData::__construct",
+            "parameters": [
+                "$code",
+                "$alias",
+                "$native",
+                "$localized"
+            ],
+            "return": ""
+        },
+        {
+            "method": "LaravelLang\\LocaleNames\\LocaleNames::__construct",
+            "parameters": [
+                "$config",
+                "$filesystem"
+            ],
+            "return": ""
+        },
+        {
+            "method": "LaravelLang\\LocaleNames\\LocaleNames::all",
+            "parameters": [
+                "$forLocale",
+                "$direction"
+            ],
+            "return": "Illuminate\\Support\\Collection"
+        },
+        {
+            "method": "LaravelLang\\LocaleNames\\LocaleNames::one",
+            "parameters": [
+                "$forLocale",
+                "$locale"
+            ],
+            "return": "LaravelLang\\LocaleNames\\LocaleData"
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\MainService::__construct",
+            "parameters": [
+                "$aliasConfig",
+                "$localeNames",
+                "$filesystem"
+            ],
+            "return": ""
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\MainService::data",
+            "parameters": [],
+            "return": "LaravelLang\\Locales\\Services\\DataService"
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\MainService::available",
+            "parameters": [
+                "$aliased"
+            ],
+            "return": "Illuminate\\Support\\Collection"
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\MainService::installed",
+            "parameters": [
+                "$aliased"
+            ],
+            "return": "Illuminate\\Support\\Collection"
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\MainService::uninstalled",
+            "parameters": [
+                "$aliased"
+            ],
+            "return": "Illuminate\\Support\\Collection"
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\MainService::protects",
+            "parameters": [
+                "$aliased"
+            ],
+            "return": "Illuminate\\Support\\Collection"
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\MainService::current",
+            "parameters": [
+                "$aliased"
+            ],
+            "return": "string"
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\MainService::fallback",
+            "parameters": [
+                "$aliased"
+            ],
+            "return": "string"
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\MainService::isAvailable",
+            "parameters": [
+                "$locale"
+            ],
+            "return": "bool"
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\MainService::isInstalled",
+            "parameters": [
+                "$locale"
+            ],
+            "return": "bool"
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\MainService::isProtected",
+            "parameters": [
+                "$locale"
+            ],
+            "return": "bool"
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\MainService::info",
+            "parameters": [
+                "$locale"
+            ],
+            "return": "LaravelLang\\LocaleNames\\LocaleData"
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\MainService::set",
+            "parameters": [
+                "$locale"
+            ],
+            "return": "void"
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\MainService::reload",
+            "parameters": [],
+            "return": "void"
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\MainService::fromAlias",
+            "parameters": [
+                "$locale"
+            ],
+            "return": "?string"
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\MainService::toAlias",
+            "parameters": [
+                "$locale"
+            ],
+            "return": "?string"
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\MainService::acceptsInput",
+            "parameters": [
+                "$value"
+            ],
+            "return": "bool"
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\MainService::normalize",
+            "parameters": [
+                "$value"
+            ],
+            "return": "?string"
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\DataService::__construct",
+            "parameters": [
+                "$service",
+                "$names"
+            ],
+            "return": ""
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\DataService::available",
+            "parameters": [],
+            "return": "Illuminate\\Support\\Collection"
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\DataService::current",
+            "parameters": [],
+            "return": "LaravelLang\\LocaleNames\\LocaleData"
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\DataService::fallback",
+            "parameters": [],
+            "return": "LaravelLang\\LocaleNames\\LocaleData"
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\DataService::installed",
+            "parameters": [],
+            "return": "Illuminate\\Support\\Collection"
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\DataService::protects",
+            "parameters": [],
+            "return": "Illuminate\\Support\\Collection"
+        },
+        {
+            "method": "LaravelLang\\Locales\\Services\\DataService::uninstalled",
+            "parameters": [],
+            "return": "Illuminate\\Support\\Collection"
+        }
+    ],
+    "properties": [
+        "LaravelLang\\LocaleList\\Locale::$name",
+        "LaravelLang\\LocaleList\\Locale::$value",
+        "LaravelLang\\LocaleList\\Direction::$name",
+        "LaravelLang\\LocaleList\\Direction::$value",
+        "LaravelLang\\NativeLocaleNames\\Enums\\SortBy::$name",
+        "LaravelLang\\NativeLocaleNames\\Enums\\SortBy::$value",
+        "LaravelLang\\NativeLocaleNames\\LocaleNames::$default",
+        "LaravelLang\\LocaleNames\\LocaleData::$code",
+        "LaravelLang\\LocaleNames\\LocaleData::$alias",
+        "LaravelLang\\LocaleNames\\LocaleData::$native",
+        "LaravelLang\\LocaleNames\\LocaleData::$localized"
+    ]
+}
