@@ -16,7 +16,7 @@ into the binary, and the tests compare every list with fixtures that the PHP pac
 
 ```toml
 [dependencies]
-laravel-rust-locales = "0.1"
+laravel-rust-locales = "0.2"
 ```
 
 ```rust
@@ -167,7 +167,7 @@ Getters drop PHP's `get` prefix, and [Migrating from PHP](https://github.com/bow
 
 ```toml
 [dependencies]
-laravel-rust-locales = "0.1"
+laravel-rust-locales = "0.2"
 ```
 
 Code that doesn't use Laravel for Rust can depend on `laravel-rust-locales-core` the same way: the
@@ -198,7 +198,7 @@ lists every setting, the aliases, and how the installed locales are found.
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-locales` | `laravel-rust` 0.2 | 0.2.0 | 0.2.0 | 1.99 |
+| `laravel-rust-locales` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
 | `laravel-rust-locales-core` | none | — | — | 1.99 |
 <!-- /kit:compatibility -->
 
@@ -207,6 +207,9 @@ lists every setting, the aliases, and how the installed locales are found.
 <!-- /kit:counts -->
 
 <!-- kit:related -->
+## Related packages
+
+- [`laravel-go-locales`](https://github.com/bowerbird-si/laravel-go-locales): the Go version of this package.
 <!-- /kit:related -->
 
 ## Contributing

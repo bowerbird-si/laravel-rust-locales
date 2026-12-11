@@ -1,6 +1,6 @@
 tagline = "Rust port of laravel-lang/locales: locale codes, names in every language, installed locales and aliases"
 lead = "The three locale packages of Laravel-Lang in one crate for Laravel for Rust: the canonical code of each of the 129 locales, the name of every locale as every locale writes it, and a service that tells which locales are installed and protected, resolves aliases and sets the locale of a request. The data is compiled into the binary and tested against fixtures that the PHP packages generate."
-install = "laravel-rust-locales = \"0.1\""
+install = "laravel-rust-locales = \"0.2\""
 
 [[feature]]
 title = "Every locale, by code"

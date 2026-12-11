@@ -4,15 +4,15 @@ This page shows how to add laravel-rust-locales to a project, register it in a L
 
 ## Install
 
-The package isn't released yet. Add it from the repository:
+Add the Laravel adapter to your project:
 
 ```toml
 [dependencies]
-laravel-rust-locales = "0.1"
+laravel-rust-locales = "0.2"
 ```
 
-It needs Rust 1.99 or later. For the names and the codes without a framework, the same line with
-`laravel-rust-locales-core` gives the smaller crate.
+The adapter needs `laravel-rust` 0.3 and Rust 1.99 or later. For names and codes without
+the framework, use `laravel-rust-locales-core` at the same version.
 
 ## Register the provider
 
