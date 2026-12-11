@@ -49,9 +49,6 @@ impl Locales {
     /// for a locale that isn't installed, and outside the application (in a task spawned with
     /// `tokio::spawn`), and `None` comes back; otherwise the event that was dispatched does.
     pub async fn set<'a>(&self, locale: impl Into<LocaleArg<'a>>) -> laravel::Result<Option<LocaleUpdated>> {
-        if Context::current().is_none() {
-            return Ok(None);
-        }
         let Some(change) = self.0.set(locale) else {
             return Ok(None);
         };
@@ -77,6 +74,7 @@ pub(crate) struct LaravelApplication {
     pub(crate) locale: String,
     pub(crate) fallback_locale: String,
     pub(crate) lang_path: PathBuf,
+    pub(crate) project_root: PathBuf,
 }
 
 impl Application for LaravelApplication {
@@ -95,9 +93,17 @@ impl Application for LaravelApplication {
         &self.lang_path
     }
 
-    fn set_locale(&self, locale: &str) {
-        if Context::current().is_some() {
-            context::add_hidden(LOCALE, locale);
+    /// PHP's project root: the application's base path.
+    fn project_root(&self) -> &Path {
+        &self.project_root
+    }
+
+    fn set_locale(&self, locale: &str) -> bool {
+        // Outside the application there is no request whose locale this could change.
+        if Context::current().is_none() {
+            return false;
         }
+        context::add_hidden(LOCALE, locale);
+        true
     }
 }

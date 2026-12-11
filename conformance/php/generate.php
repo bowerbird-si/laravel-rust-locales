@@ -303,6 +303,9 @@ $scenarios = [
     'overlapping' => ['fr', 'en', ['fr' => 'de', 'de' => 'fr', 'pt' => 'pt_BR'], ['file:fr.json', 'file:de.json', 'file:pt.json']],
     'shadowed' => ['en', 'en', ['en' => 'fr'], ['file:en.json', 'file:fr.json']],
     'numeric' => ['fr', 'en', ['fr' => '1', 'en' => '01'], ['file:fr.json']],
+    // An alias that is the reserved display locale, and numbers next to text.
+    'native-alias' => ['fr', 'en', ['fr' => '_native'], ['file:fr.json']],
+    'numeric-mixed' => ['fr', 'fr', ['fr' => '1', 'en' => '01', 'de' => '0a'], ['file:de.json', 'file:vendor/pkg/en.json']],
 ];
 
 $localesCases = [];

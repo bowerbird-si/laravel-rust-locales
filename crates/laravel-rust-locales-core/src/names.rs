@@ -145,19 +145,13 @@ impl<'a> LocaleNames<'a> {
         Ok(all)
     }
 
-    /// One locale of a display locale that the service already checked: nothing can fail but a
-    /// corrupt bundle.
+    /// A locale of a display locale that the service already checked. PHP: `DataService::map()`,
+    /// which is `one()`. Where PHP throws for a display locale that has no names, this names the
+    /// locale in its own language.
     pub(crate) fn known(&self, display: &str, code: &str) -> LocaleData {
-        // PHP's `one()` normalizes both again, so a name that is also an alias resolves here as
-        // it does there.
-        let code = self.resolved(LocaleArg::Code(code));
-        let display = self.resolved(LocaleArg::Code(display));
-        let file =
-            data::file(&display).unwrap_or_else(|| data::corrupt(format_args!("{display} has no names")));
-        let localized = file
-            .name(&code)
-            .unwrap_or_else(|| data::corrupt(format_args!("{code} is missing from {display}")));
-        self.build(&code, localized)
+        self.one(display, code)
+            .or_else(|_| self.one(LocaleArg::Null, code))
+            .unwrap_or_else(|error| data::corrupt(error))
     }
 
     /// The file of a display locale. PHP: `LocaleNames::read()`: `null` is the native names, and

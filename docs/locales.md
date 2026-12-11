@@ -83,8 +83,10 @@ The service reads the application. It has four lists, each by canonical code or 
 | `uninstalled()` | The other ones. |
 | `protects()` | The current locale and the fallback locale, once each. |
 
-Which locales are installed comes from the names of the entries of the language directory, which
-is `lang` in the application's base path unless `lang_path` says otherwise:
+Which locales are installed comes from the names of the entries of the language directory:
+`resources/lang` when that directory exists, and `lang` in the application's base path otherwise,
+unless `lang_path` says otherwise. An entry that leads out of the base path, a link included, is
+left out.
 
 - an entry directly in it: a directory `lang/fr` or a file `lang/fr.json` installs `fr`; the name
   without its last extension counts, so `lang/sv.txt` installs `sv`;

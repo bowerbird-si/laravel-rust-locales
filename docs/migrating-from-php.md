@@ -97,8 +97,8 @@ Every difference is `diverged` in `parity.toml`, and the README lists them.
   another file in PHP.
 - **No `Arr` helpers.** `Arr::sort()`, `Arr::ksort()` and `Arr::sortBy()` wrap PHP's sort functions
   for any array. Rust slices sort themselves, and `SortBy` orders the names.
-- **Any language directory.** `installed()` refuses no directory: PHP refuses one outside the
-  project root, and a linked `vendor` directory to one outside it, because its filesystem helper
+- **Any language directory.** `installed()` leaves out an entry that leads out of the project
+  root, a link included: PHP throws a `SourcePathException` for it, because its filesystem helper
   also writes there, and this package opens no file.
 - **A missing row is an error.** `LocaleNames::one()` with a locale that has no row makes PHP read
   an undefined array key (a warning, which Laravel turns into an exception). The port returns
@@ -107,6 +107,9 @@ Every difference is `diverged` in `parity.toml`, and the README lists them.
   isn't one of the 129 and returns `false`; PHP has no such check.
 - **A default without names gives an empty list.** `native::get_or` gives an empty list where PHP
   throws a `TypeError`.
+- **Aliases with no consistent order.** Aliases such as `"2"`, `"10"` and `"1a"` have no order
+  PHP's `sort()` defines; the port's lists keep the same values in another order, where Rust's
+  sort would panic.
 
 ## Traps
 

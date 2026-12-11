@@ -29,9 +29,15 @@ pub trait Application: Send + Sync + 'static {
     /// The directory of the application's translations. PHP: `lang_path()`.
     fn lang_path(&self) -> &Path;
 
-    /// Make a locale the application's. The service calls it with a canonical code; dispatching
-    /// what has to follow is up to the application.
-    fn set_locale(&self, locale: &str);
+    /// The directory an entry of the language directory may lead to. PHP refuses one that leaves
+    /// the project root. The language directory itself, unless the application says otherwise.
+    fn project_root(&self) -> &Path {
+        self.lang_path()
+    }
+
+    /// Make a locale the application's, and say whether it took effect. The service calls it with
+    /// a canonical code; dispatching what has to follow is up to the application.
+    fn set_locale(&self, locale: &str) -> bool;
 }
 
 /// An application whose locale lives in the value itself.
@@ -85,9 +91,13 @@ impl Application for LocalApplication {
         &self.lang_path
     }
 
-    fn set_locale(&self, locale: &str) {
-        if let Ok(mut current) = self.locale.lock() {
-            *current = Some(locale.to_owned());
+    fn set_locale(&self, locale: &str) -> bool {
+        match self.locale.lock() {
+            Ok(mut current) => {
+                *current = Some(locale.to_owned());
+                true
+            }
+            Err(_) => false,
         }
     }
 }
@@ -161,8 +171,9 @@ impl Locales {
             .filter(|locale| self.is_available(LocaleArg::Code(locale)))
             .collect();
         installed.extend(self.protects(aliased));
+        // PHP keeps one of equal values before it sorts, comparing each with every value kept.
+        php::unique(&mut installed);
         php::sort(&mut installed);
-        php::dedup(&mut installed);
         installed
     }
 
@@ -190,7 +201,7 @@ impl Locales {
     #[must_use]
     pub fn protects(&self, aliased: bool) -> Vec<String> {
         let mut protects = vec![self.current(aliased), self.fallback(aliased)];
-        php::dedup(&mut protects);
+        php::unique(&mut protects);
         protects
     }
 
@@ -269,7 +280,9 @@ impl Locales {
         };
         match self.aliases.canonical_of(locale) {
             Some(code) if Locale::VALUES.contains(&code.as_str()) => {
-                Ok(self.names().known(&self.current(false), &code))
+                // PHP names the locale in the aliased current locale, which `one()` resolves.
+                self.names()
+                    .one(LocaleArg::Code(&self.current(true)), LocaleArg::Code(&code))
             }
             normalized => Err(LocaleError::UnknownLocale {
                 locale: normalized
@@ -293,7 +306,9 @@ impl Locales {
             return None;
         }
         let previous = self.app.locale();
-        self.app.set_locale(&code);
+        if !self.app.set_locale(&code) {
+            return None;
+        }
         Some(LocaleChange {
             locale: code,
             previous,
@@ -354,12 +369,21 @@ impl Locales {
 
     /// The names the language directory gives its entries. PHP: `globIn(lang_path(), '*')` and
     /// `globIn(lang_path('vendor'), '*/*.json')`.
+    ///
+    /// An entry that leads out of the project root is left out. PHP throws a `SourcePathException`
+    /// for it, and refuses the whole list.
     fn discovered(&self) -> Vec<String> {
+        let Some(boundary) = self.boundary() else {
+            return Vec::new();
+        };
         let root = self.app.lang_path();
-        let mut names: Vec<String> = entries(root).iter().filter_map(|path| stem(path)).collect();
-        for package in entries(&root.join("vendor")) {
+        let mut names: Vec<String> = entries(root, &boundary)
+            .iter()
+            .filter_map(|path| stem(path))
+            .collect();
+        for package in entries(&root.join("vendor"), &boundary) {
             names.extend(
-                entries(&package)
+                entries(&package, &boundary)
                     .iter()
                     .filter(|path| {
                         path.file_name()
@@ -369,6 +393,14 @@ impl Locales {
             );
         }
         names
+    }
+
+    /// The directory an entry may lead to: PHP's project root. A language directory outside that
+    /// root is the root of its own, so an application can keep its translations anywhere.
+    fn boundary(&self) -> Option<PathBuf> {
+        let lang = std::fs::canonicalize(self.app.lang_path()).ok()?;
+        let root = std::fs::canonicalize(self.app.project_root()).ok()?;
+        Some(if lang.starts_with(&root) { root } else { lang })
     }
 }
 
@@ -423,15 +455,16 @@ impl Data<'_> {
             .collect()
     }
 
-    /// PHP: `DataService::map()`.
+    /// PHP: `DataService::map()`: named in the current locale, by its code.
     fn map(&self, code: &str) -> LocaleData {
         self.locales.names().known(&self.locales.current(false), code)
     }
 }
 
-/// The entries of a directory whose name doesn't start with a dot, in the order the system gives
-/// them. A directory that can't be read has none, as PHP's `glob()` answers nothing.
-fn entries(directory: &Path) -> Vec<PathBuf> {
+/// The entries of a directory whose name doesn't start with a dot and that stay inside
+/// `boundary`, a link included, in the order the system gives them. A directory that can't be
+/// read has none, as PHP's `glob()` answers nothing.
+fn entries(directory: &Path, boundary: &Path) -> Vec<PathBuf> {
     let Ok(read) = std::fs::read_dir(directory) else {
         return Vec::new();
     };
@@ -441,6 +474,7 @@ fn entries(directory: &Path) -> Vec<PathBuf> {
             path.file_name()
                 .is_none_or(|name| !name.as_encoded_bytes().starts_with(b"."))
         })
+        .filter(|path| std::fs::canonicalize(path).is_ok_and(|target| target.starts_with(boundary)))
         .collect()
 }
 

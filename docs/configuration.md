@@ -83,6 +83,8 @@ an alias is only ever for a locale the project publishes.
 
 ## The language directory
 
-`installed()` lists the locales whose translations are in the language directory. The directory is
-`lang` in the application's base path (`APP_BASE_PATH`) unless `lang_path` says otherwise.
+`installed()` lists the locales whose translations are in the language directory: `resources/lang`
+when that directory exists, and `lang` in the application's base path (`APP_BASE_PATH`) otherwise,
+unless `lang_path` says otherwise. An entry that leads out of the base path, a link included, is
+left out.
 [Locales and names](locales.md#the-lists-of-the-service) says which entries count.

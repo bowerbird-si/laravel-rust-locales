@@ -598,6 +598,20 @@ const SCENARIOS: &[Scenario] = &[
         aliases: &[("fr", "1"), ("en", "01")],
         entries: &["file:fr.json"],
     },
+    Scenario {
+        name: "native-alias",
+        locale: Some("fr"),
+        fallback: Some("en"),
+        aliases: &[("fr", "_native")],
+        entries: &["file:fr.json"],
+    },
+    Scenario {
+        name: "numeric-mixed",
+        locale: Some("fr"),
+        fallback: Some("fr"),
+        aliases: &[("fr", "1"), ("en", "01"), ("de", "0a")],
+        entries: &["file:de.json", "file:vendor/pkg/en.json"],
+    },
 ];
 
 static DATA_FR: LazyLock<LocaleData> = LazyLock::new(|| LocaleData {
@@ -812,7 +826,7 @@ fn replay_scenarios(sweeps: bool) -> usize {
 
 #[test]
 fn locales_scenarios_match_php() {
-    assert_eq!(replay_scenarios(false), 11 * 111);
+    assert_eq!(replay_scenarios(false), 13 * 111);
 }
 
 #[test]
@@ -848,8 +862,8 @@ fn normalize_matches_php() {
     }
 }
 
-/// The `locales.installed.outside-root` divergence: the port lists whatever directory the
-/// application names, and a directory it can't read has no entries.
+/// The `locales.installed.outside-root` divergence: PHP throws for an entry that leads out of
+/// the project root; the port leaves the entry out, and a directory it can't read has no entries.
 #[test]
 fn installed_reads_any_directory_it_is_given() {
     let base = std::env::temp_dir().join("laravel-rust-locales-core/outside-root");
@@ -863,6 +877,17 @@ fn installed_reads_any_directory_it_is_given() {
     let locales = Locales::new(Arc::new(LocalApplication::new("en", "en", &lang)), Aliases::new());
     assert_eq!(json!(locales.installed(false)), json!(["en", "ja", "ko", "nl"]));
     assert!(locales.is_installed("nl"));
+
+    // A link out of the directory is left out: PHP throws a `SourcePathException` for it.
+    #[cfg(unix)]
+    {
+        let outside = base.join("outside");
+        std::fs::create_dir_all(&outside).unwrap();
+        std::fs::write(outside.join("sv.json"), "{}").unwrap();
+        std::os::unix::fs::symlink(&outside, lang.join("vendor/linked")).unwrap();
+        std::os::unix::fs::symlink(outside.join("sv.json"), lang.join("da.json")).unwrap();
+        assert_eq!(json!(locales.installed(false)), json!(["en", "ja", "ko", "nl"]));
+    }
 
     #[cfg(unix)]
     {
@@ -1003,4 +1028,60 @@ fn the_native_display_locale_is_never_an_alias() {
     // `_native` as the locale looked up has no row: an error, as PHP's `names:one:de:_native`.
     assert!(names.one("de-DE", "_native").is_err());
     assert_eq!(value("names:one:de:_native")["ok"], json!(false));
+}
+
+/// An application that refuses a locale: `set()` reports that nothing happened.
+#[test]
+fn an_application_that_refuses_a_locale_changes_nothing() {
+    struct Refusing;
+
+    impl Application for Refusing {
+        fn locale(&self) -> Option<String> {
+            Some("fr".to_owned())
+        }
+
+        fn fallback_locale(&self) -> Option<String> {
+            Some("en".to_owned())
+        }
+
+        fn lang_path(&self) -> &Path {
+            Path::new("/nonexistent")
+        }
+
+        fn set_locale(&self, _locale: &str) -> bool {
+            false
+        }
+    }
+
+    let locales = Locales::new(Arc::new(Refusing), Aliases::new());
+    assert_eq!(locales.set("en"), None);
+}
+
+/// The recheck of the release gate found the edges of PHP's numeric comparison: integers are
+/// compared exactly, `-0` and `0.0` are one number, and an overflow is infinite.
+#[test]
+fn numeric_aliases_compare_as_php_does() {
+    let locales = |aliases: Aliases| {
+        Locales::new(
+            Arc::new(LocalApplication::new("fr", "en", "/nonexistent")),
+            aliases,
+        )
+    };
+
+    // Two integers PHP can tell apart stay apart.
+    let distinct = locales(Aliases::from([
+        ("fr", "9007199254740993"),
+        ("en", "9007199254740992"),
+    ]));
+    assert_eq!(distinct.protects(true).len(), 2);
+
+    // `-0` and `0.0` are one number: PHP keeps the first, the current locale's.
+    let zeros = locales(Aliases::from([("fr", "0.0"), ("en", "-0")]));
+    assert_eq!(zeros.protects(true), vec!["0.0".to_owned()]);
+
+    // An overflow is infinite, so it sorts after every number.
+    let overflow = locales(Aliases::from([("fr", "9"), ("en", "2e999")]));
+    let available = overflow.available(true);
+    let position = |code: &str| available.iter().position(|locale| locale == code).unwrap();
+    assert!(position("9") < position("2e999"));
 }

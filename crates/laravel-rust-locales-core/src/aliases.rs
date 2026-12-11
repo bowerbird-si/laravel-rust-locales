@@ -8,9 +8,11 @@ use std::collections::BTreeMap;
 use crate::LocaleArg;
 use crate::list::Locale;
 
-/// The map from canonical code to alias, and its reverse.
+/// The map from canonical code to alias, in the order the pairs were added, and its reverse.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Aliases {
+    /// The codes in the order their aliases were added, as PHP keeps an array's keys.
+    order: Vec<String>,
     canonical_to_alias: BTreeMap<String, String>,
     alias_to_canonical: BTreeMap<String, String>,
 }
@@ -27,52 +29,50 @@ impl Aliases {
     /// before stops being one.
     ///
     /// A code the project doesn't publish has no alias: nothing is stored and `false` comes back.
-    /// PHP has no such check; there such a pair only makes the locale its alias names unavailable.
+    /// PHP has no such check; there such a pair can make a locale unavailable, or put it in a
+    /// list twice.
     pub fn insert(&mut self, canonical: impl Into<String>, alias: impl Into<String>) -> bool {
         let canonical = canonical.into();
         if Locale::from_code(&canonical).is_none() {
             return false;
         }
-        let alias = alias.into();
-        let retired = self
-            .canonical_to_alias
-            .insert(canonical.clone(), alias.clone())
-            .filter(|retired| *retired != alias);
-        self.alias_to_canonical.insert(alias, canonical);
-        // The alias a code had before is no alias any more, unless another code still has it.
-        if let Some(retired) = retired {
-            let holder = self
-                .canonical_to_alias
-                .iter()
-                .rev()
-                .find(|(_, other)| **other == retired)
-                .map(|(code, _)| code.clone());
-            if let Some(holder) = holder {
-                self.alias_to_canonical.insert(retired, holder);
-            } else {
-                self.alias_to_canonical.remove(&retired);
-            }
+        if !self.canonical_to_alias.contains_key(&canonical) {
+            self.order.push(canonical.clone());
         }
+        self.canonical_to_alias.insert(canonical, alias.into());
+        // PHP flips the whole map every time it resolves an alias: the last code in the map
+        // that has an alias wins it.
+        self.alias_to_canonical = self
+            .order
+            .iter()
+            .filter_map(|code| {
+                self.canonical_to_alias
+                    .get(code)
+                    .map(|alias| (alias.clone(), code.clone()))
+            })
+            .collect();
         true
     }
 
     /// Whether no locale has an alias.
     #[must_use]
     pub fn is_empty(&self) -> bool {
-        self.canonical_to_alias.is_empty()
+        self.order.is_empty()
     }
 
     /// The number of canonical codes with an alias.
     #[must_use]
     pub fn len(&self) -> usize {
-        self.canonical_to_alias.len()
+        self.order.len()
     }
 
-    /// Every pair of canonical code and alias, by code.
+    /// Every pair of canonical code and alias, in the order the aliases were added.
     pub fn iter(&self) -> impl Iterator<Item = (&str, &str)> {
-        self.canonical_to_alias
-            .iter()
-            .map(|(canonical, alias)| (canonical.as_str(), alias.as_str()))
+        self.order.iter().filter_map(|code| {
+            self.canonical_to_alias
+                .get(code)
+                .map(|alias| (code.as_str(), alias.as_str()))
+        })
     }
 
     /// The alias of a canonical code. PHP: `AliasLangConfig::to($value)`.

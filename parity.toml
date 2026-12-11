@@ -40,12 +40,12 @@ outputs = ["conformance/fixtures"]
 
 [fixtures]
 # The counting rule is in conformance/README.md.
-count = 3925
+count = 4147
 source = "self"
 
 [parity]
 level = "full"
-verified = 2026-12-10
+verified = 2026-12-11
 
 # Test paths, in full:
 #   core/tests = crates/laravel-rust-locales-core/tests/conformance.rs
@@ -498,11 +498,12 @@ tests = [
 
 [[ability]]
 id = "locales.installed.outside-root"
-upstream = "Locales::installed() with a lang directory outside base_path() throws SourcePathException"
+upstream = "Locales::installed() throws SourcePathException for an entry of the language directory that leads out of base_path(), a linked directory included"
 status = "diverged"
-reason = "PHP refuses a language directory that leaves the project root, and a directory under vendor that links to one outside it, because its filesystem helper also writes and deletes there. The port lists the directory the application configures, follows a linked vendor directory wherever it points, and opens no file, so it refuses no path."
+reason = "PHP throws a SourcePathException for an entry of the language directory that leads out of the project root, and refuses the whole list, because its filesystem helper also writes and deletes there. The port leaves that entry out and lists the rest: it opens no file, and it has no exception to throw from a list."
 tests = [
     "crates/laravel-rust-locales-core/tests/conformance.rs::installed_reads_any_directory_it_is_given",
+    "crates/laravel-rust-locales/tests/laravel_adapter.rs::a_link_out_of_the_project_is_left_out",
 ]
 
 [[ability]]

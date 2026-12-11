@@ -55,10 +55,12 @@ impl ServiceProvider for LocalesServiceProvider {
                     base.join("lang")
                 }
             });
+            let project_root = app.config().app.base_path.clone();
             let application = Arc::new(LaravelApplication {
                 locale: config.locale,
                 fallback_locale: config.fallback_locale,
                 lang_path,
+                project_root,
             });
             Ok(Locales::new(CoreLocales::new(application, config.aliases)))
         });

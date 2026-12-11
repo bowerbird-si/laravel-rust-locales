@@ -439,6 +439,41 @@ async fn the_language_directory_defaults_like_php() {
         .unwrap();
 }
 
+/// PHP throws a `SourcePathException` for an entry of the language directory that leads out of
+/// the project; the port leaves the entry out, so nothing outside the base path is read.
+#[cfg(unix)]
+#[tokio::test]
+async fn a_link_out_of_the_project_is_left_out() {
+    let (application, root) = app(&INSTALLED);
+    let outside = std::env::temp_dir().join(format!(
+        "laravel-rust-locales-adapter/outside-{}",
+        BUILT.fetch_add(1, Ordering::Relaxed)
+    ));
+    std::fs::create_dir_all(&outside).unwrap();
+    std::fs::write(outside.join("ja.json"), "{}").unwrap();
+    std::os::unix::fs::symlink(&outside, root.0.join("lang/vendor/linked")).unwrap();
+    std::os::unix::fs::symlink(outside.join("ja.json"), root.0.join("lang/ko.json")).unwrap();
+    let _ = std::fs::remove_dir_all(std::env::temp_dir().join("laravel-rust-locales-adapter/outside"));
+
+    application
+        .scope(async || {
+            let installed = laravel_rust_locales::installed(false).await?;
+            assert!(
+                installed.contains(&"nl".to_owned()),
+                "the package inside the project counts"
+            );
+            assert!(
+                !installed.contains(&"ja".to_owned()),
+                "the linked directory doesn't"
+            );
+            assert!(!installed.contains(&"ko".to_owned()), "the linked file doesn't");
+            Ok::<(), laravel::Error>(())
+        })
+        .await
+        .unwrap();
+    let _ = std::fs::remove_dir_all(&outside);
+}
+
 #[tokio::test]
 async fn set_changes_the_locale_of_the_request() {
     let (application, _root) = app(&INSTALLED);
@@ -511,15 +546,19 @@ async fn set_changes_the_locale_of_the_request() {
     );
 
     // Outside the application, in a task spawned the plain way, `set()` does nothing and
-    // doesn't panic: there is no request whose locale it could change.
+    // doesn't panic, on the adapter and on the core service it holds: there is no request whose
+    // locale it could change.
     let locales = application
         .scope(async || laravel_rust_locales::locales().await.unwrap())
         .await;
-    let outside = tokio::spawn(async move { locales.set("en").await })
-        .await
-        .unwrap()
-        .unwrap();
-    assert_eq!(outside, None::<LocaleUpdated>);
+    let outside = tokio::spawn(async move {
+        let core = locales.core().set("en").map(|change| change.locale);
+        locales.set("en").await.unwrap();
+        core
+    })
+    .await
+    .unwrap();
+    assert_eq!(outside, None);
 }
 
 /// What the listener below heard.
