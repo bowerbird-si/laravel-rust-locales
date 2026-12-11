@@ -640,6 +640,7 @@ fn build(scenario: &Scenario) -> (Locales, Arc<LocalApplication>, Lang) {
         "laravel-rust-locales-core/{}/{}/{}",
         scenario.name,
         std::process::id(),
+        BUILT.fetch_add(1, Ordering::Relaxed),
     )));
     let lang = &directory.0;
     std::fs::create_dir_all(lang).unwrap_or_else(|error| panic!("{}: {error}", lang.display()));

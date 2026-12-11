@@ -160,6 +160,7 @@ fn app_with(
         "laravel-rust-locales-adapter/{}-{}-{}",
         scenario.name,
         std::process::id(),
+        BUILT.fetch_add(1, Ordering::Relaxed),
     )));
     let lang = root.0.join("lang");
     std::fs::create_dir_all(&lang).unwrap_or_else(|error| panic!("{}: {error}", lang.display()));
@@ -399,6 +400,7 @@ async fn the_language_directory_defaults_like_php() {
     let root = Root(std::env::temp_dir().join(format!(
         "laravel-rust-locales-adapter/lang-path-{}-{}",
         std::process::id(),
+        BUILT.fetch_add(1, Ordering::Relaxed),
     )));
     for directory in ["resources/lang", "lang"] {
         std::fs::create_dir_all(root.0.join(directory)).unwrap_or_else(|error| panic!("{error}"));
