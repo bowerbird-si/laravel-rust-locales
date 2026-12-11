@@ -157,9 +157,9 @@ fn app_with(
     configure: impl FnOnce(ApplicationBuilder) -> ApplicationBuilder,
 ) -> (Application, Root) {
     let root = Root(std::env::temp_dir().join(format!(
-        "laravel-rust-locales-adapter/{}-{}",
+        "laravel-rust-locales-adapter/{}-{}-{}",
         scenario.name,
-        BUILT.fetch_add(1, Ordering::Relaxed)
+        std::process::id(),
     )));
     let lang = root.0.join("lang");
     std::fs::create_dir_all(&lang).unwrap_or_else(|error| panic!("{}: {error}", lang.display()));
@@ -397,8 +397,8 @@ async fn the_language_directory_defaults_like_php() {
     // PHP's `lang_path()` is `resources/lang` when that directory exists, and `lang` in the
     // base path otherwise.
     let root = Root(std::env::temp_dir().join(format!(
-        "laravel-rust-locales-adapter/lang-path-{}",
-        BUILT.fetch_add(1, Ordering::Relaxed)
+        "laravel-rust-locales-adapter/lang-path-{}-{}",
+        std::process::id(),
     )));
     for directory in ["resources/lang", "lang"] {
         std::fs::create_dir_all(root.0.join(directory)).unwrap_or_else(|error| panic!("{error}"));

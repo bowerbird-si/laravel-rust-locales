@@ -637,9 +637,9 @@ static BUILT: AtomicUsize = AtomicUsize::new(0);
 
 fn build(scenario: &Scenario) -> (Locales, Arc<LocalApplication>, Lang) {
     let directory = Lang(std::env::temp_dir().join(format!(
-        "laravel-rust-locales-core/{}/{}",
+        "laravel-rust-locales-core/{}/{}/{}",
         scenario.name,
-        BUILT.fetch_add(1, Ordering::Relaxed)
+        std::process::id(),
     )));
     let lang = &directory.0;
     std::fs::create_dir_all(lang).unwrap_or_else(|error| panic!("{}: {error}", lang.display()));
