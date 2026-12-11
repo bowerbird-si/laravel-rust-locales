@@ -8,7 +8,7 @@ The package isn't released yet. Add it from the repository:
 
 ```toml
 [dependencies]
-laravel-rust-locales = { git = "https://github.com/bowerbird-si/laravel-rust-locales" }
+laravel-rust-locales = "0.1"
 ```
 
 It needs Rust 1.99 or later. For the names and the codes without a framework, the same line with
