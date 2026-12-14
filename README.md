@@ -1,16 +1,19 @@
 # laravel-rust-locales
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-locales/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-locales/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-locales?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-locales) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-locales?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-locales) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%204%2C147%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/laravel-rust-locales/blob/main/crates/laravel-rust-locales/src/lib.rs)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-locales/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-locales/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-locales?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-locales) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-locales?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-locales) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%204%2C573%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/laravel-rust-locales/blob/main/crates/laravel-rust-locales/src/lib.rs)
 <!-- /kit:badges -->
 
 Rust port of [`laravel-lang/locales`](https://github.com/Laravel-Lang/locales),
-[`laravel-lang/locale-list`](https://github.com/Laravel-Lang/locale-list) and
-[`laravel-lang/native-locale-names`](https://github.com/Laravel-Lang/native-locale-names): the
-canonical code of every locale the Laravel-Lang project publishes, the name of each locale as every
-locale writes it, and a service that tells which locales are installed and protected, resolves
-aliases and sets the locale. It runs on Laravel for Rust and on plain Rust. The names are compiled
-into the binary, and the tests compare every list with fixtures that the PHP packages generate.
+[`laravel-lang/locale-list`](https://github.com/Laravel-Lang/locale-list),
+[`laravel-lang/native-locale-names`](https://github.com/Laravel-Lang/native-locale-names),
+[`laravel-lang/http-statuses`](https://github.com/Laravel-Lang/http-statuses) and
+[`laravel-lang/attributes`](https://github.com/Laravel-Lang/attributes): the canonical code of
+every locale the Laravel-Lang project publishes, locale names in every locale, HTTP status text and
+validation attribute names per locale, and a service that tells which locales are installed and
+protected, resolves aliases and sets the locale. It runs on Laravel for Rust and on plain Rust. The
+data is compiled into the binary, and the tests compare every table with fixtures that the PHP
+packages generate.
 
 ## Quick start
 
@@ -52,14 +55,23 @@ fn main() -> Result<(), laravel_rust_locales::LocaleError> {
     println!("The current locale calls itself {}", current.native);
     println!("Installed: {}", locales.installed(true).join(", "));
 
+    // HTTP status text and validation attribute names, in any of the 129 locales.
+    if let Some(text) = laravel_rust_locales::http_statuses::code(Locale::French, 404) {
+        println!("404 in French: {text}");
+    }
+    if let Some(label) = laravel_rust_locales::attributes::get(Locale::French, "first_name") {
+        println!("First name in French: {label}");
+    }
+
     Ok(())
 }
 ```
 
 This is [`crates/laravel-rust-locales/examples/quickstart.rs`](https://github.com/bowerbird-si/laravel-rust-locales/blob/main/crates/laravel-rust-locales/examples/quickstart.rs);
 CI runs it. It prints that German is `Allemand` in French, that Japanese is `日本語` and `Japans`
-in Dutch, and that of 129 locales the current one (`nl`) and the fallback (`en`) are the installed
-ones when the language directory has no translations.
+in Dutch, that `404` is `Non trouvé` and `first_name` is `prénom` in French, and that of 129
+locales the current one (`nl`) and the fallback (`en`) are the installed ones when the language
+directory has no translations.
 
 In a Laravel for Rust application, register the provider and inject the service:
 
@@ -86,18 +98,18 @@ async fn switch(locales: Inject<Locales>, locale: &str) -> laravel::Result<bool>
 ```
 
 The [guide](https://github.com/bowerbird-si/laravel-rust-locales/blob/main/docs/index.md) covers the
-names, the lists, the aliases and the event.
+names, the HTTP status texts, the validation attributes, the lists, the aliases and the event.
 
 ## PHP parity
 
 <!-- kit:parity -->
-Follows [laravel-lang/locales](https://github.com/Laravel-Lang/locales) 20.2.0 (commit `bb32600286b8`).
+Follows [laravel-lang/locales](https://github.com/Laravel-Lang/locales) 20.3.1 (commit `bb32600286b8`).
 
 | Parity level | Abilities | Covered | Diverged | Planned | PHP fixtures | Last verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| full | 45 | 38 | 7 | 0 | 4,147 | 2026-12-11 |
+| full | 58 | 51 | 7 | 0 | 4,573 | 2026-12-14 |
 
-Fixtures are generated by PHP itself: PHP 8.5, laravel-lang/config 20.2.0, laravel-lang/exceptions 20.2.0, laravel-lang/filesystem 20.2.0, laravel-lang/library 20.2.0, laravel-lang/locale-list 20.2.0, laravel-lang/locale-names 20.2.0, laravel-lang/locales 20.2.0, laravel-lang/native-locale-names 2.10.0, laravel/framework v13.45.0.
+Fixtures are generated by PHP itself: PHP 8.5, laravel-lang/attributes 20.3.1, laravel-lang/config 20.3.1, laravel-lang/exceptions 20.3.1, laravel-lang/filesystem 20.3.1, laravel-lang/http-statuses 20.3.1, laravel-lang/library 20.3.1, laravel-lang/locale-list 20.3.1, laravel-lang/locale-names 20.3.1, laravel-lang/locales 20.3.1, laravel-lang/native-locale-names 2.10.0, laravel-lang/publisher 20.3.1, laravel/framework v13.45.0.
 
 Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/laravel-rust-locales/blob/main/parity.toml), with the tests that cover it or the reason it differs.
 <!-- /kit:parity -->
@@ -171,7 +183,9 @@ laravel-rust-locales = "0.2"
 ```
 
 Code that doesn't use Laravel for Rust can depend on `laravel-rust-locales-core` the same way: the
-same data and the same service, on an application of its own.
+same data and the same service, on an application of its own. Both crates enable the
+`http-statuses` and `attributes` Cargo features by default; set `default-features = false` to
+include only the tables you need.
 
 Register `LocalesServiceProvider` in the application's providers. It reads two variables:
 `APP_LOCALE` and `APP_FALLBACK_LOCALE`, both `en` by default. The aliases go in the configuration:
@@ -203,7 +217,7 @@ lists every setting, the aliases, and how the installed locales are found.
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-22 tests · 4,147 PHP fixtures (counted by `kit readme`)
+26 tests · 4,573 PHP fixtures (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
@@ -221,12 +235,14 @@ sure, open an issue first.
 
 ## Credits
 
-Based on [`laravel-lang/locales`](https://github.com/Laravel-Lang/locales) 20.2.0,
-[`laravel-lang/locale-list`](https://github.com/Laravel-Lang/locale-list) 20.2.0 and
+Based on [`laravel-lang/locales`](https://github.com/Laravel-Lang/locales) 20.3.1,
+[`laravel-lang/locale-list`](https://github.com/Laravel-Lang/locale-list) 20.3.1,
 [`laravel-lang/native-locale-names`](https://github.com/Laravel-Lang/native-locale-names) 2.10.0,
-all MIT, which supply the API and all of the data, and on the `LocaleData` objects of
-[`laravel-lang/locale-names`](https://github.com/Laravel-Lang/locale-names) 20.2.0. Their licence
-notices are in [NOTICE](NOTICE).
+[`laravel-lang/http-statuses`](https://github.com/Laravel-Lang/http-statuses) 20.3.1,
+[`laravel-lang/attributes`](https://github.com/Laravel-Lang/attributes) 20.3.1,
+[`laravel-lang/library`](https://github.com/Laravel-Lang/library) 20.3.1 and
+[`laravel-lang/locale-names`](https://github.com/Laravel-Lang/locale-names) 20.3.1, all MIT, which
+supply the API and all of the data. Their licence notices are in [NOTICE](NOTICE).
 
 ## Status and licence
 

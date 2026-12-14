@@ -81,10 +81,27 @@ alias resolves to that other locale.
 `Aliases::insert` stores nothing for a code that isn't one of the 129, and returns `false` then:
 an alias is only ever for a locale the project publishes.
 
+## Cargo features
+
+Both `laravel-rust-locales` and `laravel-rust-locales-core` enable two optional data features by
+default:
+
+| Feature | Default | What it compiles into the binary |
+| --- | --- | --- |
+| `http-statuses` | yes | `http_statuses` module and HTTP status helpers (`laravel-lang/http-statuses` 20.3.1, 129 locales) |
+| `attributes` | yes | `attributes` module, attribute helpers and `apply_validation_labels` (`laravel-lang/attributes` 20.3.1, 129 locales) |
+
+Disable default features to omit tables your application does not use:
+
+```toml
+[dependencies]
+laravel-rust-locales = { version = "0.2", default-features = false, features = ["attributes"] }
+```
+
 ## The language directory
 
 `installed()` lists the locales whose translations are in the language directory: `resources/lang`
 when that directory exists, and `lang` in the application's base path (`APP_BASE_PATH`) otherwise,
 unless `lang_path` says otherwise. An entry that leads out of the base path, a link included, is
 left out.
-[Locales and names](locales.md#the-lists-of-the-service) says which entries count.
+[Locales and data](locales.md#the-lists-of-the-service) says which entries count.

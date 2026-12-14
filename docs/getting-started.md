@@ -72,12 +72,13 @@ async fn main() {
 `info("fr")` names French in the current locale, English here, and carries its own name too.
 `info(LocaleArg::Null)` gives the current locale.
 
-## The names without an application
+## The names, HTTP statuses and attributes without an application
 
-The names and the codes need no service. They are static data:
+The names, codes, HTTP status texts and validation attribute labels need no service. They are
+static data:
 
 ```rust
-use laravel_rust_locales::{Locale, LocaleNames, SortBy, native};
+use laravel_rust_locales::{Locale, LocaleNames, SortBy, attributes, http_statuses, native};
 
 fn main() -> Result<(), laravel_rust_locales::LocaleError> {
     // PHP: LocaleNames::get(Locale::French, SortBy::Key)
@@ -91,6 +92,10 @@ fn main() -> Result<(), laravel_rust_locales::LocaleError> {
     let french = names.one("de", Locale::French)?;
     assert_eq!(french.localized, "Französisch");
 
+    // PHP: __('http-statuses.404', [], 'fr') and __('validation.attributes.first_name', [], 'fr')
+    assert_eq!(http_statuses::code(Locale::French, 404), Some("Non trouvé"));
+    assert_eq!(attributes::get(Locale::French, "first_name"), Some("prénom"));
+
     assert_eq!(Locale::from_code("pt_BR"), Some(Locale::PortugueseBrazil));
     assert_eq!(Locale::French.as_str(), "fr");
     assert_eq!(Locale::values().len(), 129);
@@ -100,5 +105,5 @@ fn main() -> Result<(), laravel_rust_locales::LocaleError> {
 
 ## Next
 
-[Locales and names](locales.md) explains the lists the service gives and how the locale of a
-request is kept; [Configuration](configuration.md) has the settings.
+[Locales and data](locales.md) explains the codes, names, HTTP status texts, validation attributes
+and the locale of a request; [Configuration](configuration.md) has the settings and Cargo features.

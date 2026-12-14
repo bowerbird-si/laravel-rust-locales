@@ -1,6 +1,6 @@
 # Migrating from PHP
 
-This page maps each call of the PHP packages to Rust, for code moving from `laravel-lang/locales`, `laravel-lang/locale-list` and `laravel-lang/native-locale-names`. It ends with every deliberate difference.
+This page maps each call of the PHP packages to Rust, for code moving from `laravel-lang/locales`, `laravel-lang/locale-list`, `laravel-lang/native-locale-names`, `laravel-lang/http-statuses` and `laravel-lang/attributes`. It ends with every deliberate difference.
 
 ## Calls
 
@@ -42,6 +42,14 @@ The service is `Locales`. Inject it with `Inject<Locales>`, or call the helper o
 | `Locales::data()->current()`, `->fallback()` | the same names on `locales.data()` |
 | `Locales::normalize($value)` | `LocaleArg::code()` |
 | `config('localization_main.aliases')` | `LocalizationConfig.aliases` |
+| `__('http-statuses.404', [], 'fr')` | `http_statuses::get("fr", "404")` or `http_statuses::code("fr", 404)` |
+| `__('http-statuses.404')` | `http_status(404).await?` or `locales.http_status(404)` |
+| `__('http-statuses.unknownError', [], 'fr')` | `http_statuses::get("fr", "unknownError")` or `http_statuses::code_or_unknown("fr", code)` |
+| `__('Not Found', [], 'fr')` | `http_statuses::message("fr", "Not Found")` |
+| `__('Not Found')` | `http_status_message("Not Found").await?` or `locales.http_status_message("Not Found")` |
+| `__('validation.attributes.first_name', [], 'fr')` | `attributes::get("fr", "first_name")` |
+| `__('validation.attributes.first_name')` | `attribute("first_name").await?` or `locales.attribute("first_name")` |
+| Automatic `validation.php` attribute labels | `locales.apply_validation_labels(rules, ["first_name", ...])` |
 
 A few of them, side by side:
 
@@ -90,6 +98,10 @@ Every difference is `diverged` in `parity.toml`, and the README lists them.
   dispatched from there starts with the same locale. PHP changes the locale of the whole process.
 - **No reload.** `Locales::reload()` forgets the translator; there is none to forget, and the names
   are already in memory.
+- **Manual validation and error-page wiring.** `laravel-rust` 0.3 has no framework translator, no
+  global validation attribute-label hook, and no localized HTTP error-page status reason hook. Call
+  `locales.apply_validation_labels(rules, fields)` to apply translated `:attribute` labels and
+  `locales.http_status_text(status)` in custom error renderers or views.
 - **No `acceptsInput()`.** The argument has the type `LocaleArg`, so every argument is accepted.
 - **No file helpers.** `Path::resolve()`, `Path::exists()`, `Filesystem::load()` and
   `Filesystem::store()` have no file to work on. An empty or unknown locale gives the default list

@@ -4,18 +4,22 @@ schema = 1
 
 [upstream]
 package = "laravel-lang/locales"
-version = "20.2.0"
+version = "20.3.1"
 commit = "bb32600286b8a9ee522a0b396f67b86ffd01d6e2"     # the full commit SHA of that release
 license = "MIT"
 url = "https://github.com/Laravel-Lang/locales"
 
-# The port also follows three more packages of the same project, all MIT:
+# The port also follows six more packages of the same project, all MIT:
 #
-#   laravel-lang/locale-list           20.2.0  a8c832b7f5c0eadc649c075c25f84be811348a6a
+#   laravel-lang/locale-list           20.3.1  a8c832b7f5c0eadc649c075c25f84be811348a6a
 #   laravel-lang/native-locale-names    2.10.0  29d247897855a7bff9910090c94a262e7933d86d
-#   laravel-lang/locale-names           20.2.0  b8521fc08533b6f106d31513517327d9f54a4ced
+#   laravel-lang/locale-names          20.3.1  b8521fc08533b6f106d31513517327d9f54a4ced
+#   laravel-lang/http-statuses         20.3.1  db2dea20bca4f4d3038152f2df9d9b3ac3e6f0d1
+#   laravel-lang/attributes            20.3.1  b59f4b4d94ebaae6edff50f1e77300d9f298d2b0
+#   laravel-lang/library               20.3.1  1181b800218b37985e338792c71405d5c741f4a6
+#   laravel-lang/publisher             20.3.1  987a55e420edbaedfa2b3bbfd944e4184056d01e
 #
-# `conformance/fixtures/manifest.json` repeats the four commits.
+# `conformance/fixtures/manifest.json` repeats all eight commits.
 
 [environment]
 # The normative PHP environment, pinned by digest. Fixtures generated elsewhere are not committed.
@@ -24,14 +28,17 @@ php = "8.5"
 
 [environment.packages]
 "laravel/framework" = "v13.45.0"
-"laravel-lang/config" = "20.2.0"
-"laravel-lang/exceptions" = "20.2.0"
-"laravel-lang/filesystem" = "20.2.0"
-"laravel-lang/library" = "20.2.0"
-"laravel-lang/locale-list" = "20.2.0"
-"laravel-lang/locale-names" = "20.2.0"
-"laravel-lang/locales" = "20.2.0"
+"laravel-lang/attributes" = "20.3.1"
+"laravel-lang/config" = "20.3.1"
+"laravel-lang/exceptions" = "20.3.1"
+"laravel-lang/filesystem" = "20.3.1"
+"laravel-lang/http-statuses" = "20.3.1"
+"laravel-lang/library" = "20.3.1"
+"laravel-lang/locale-list" = "20.3.1"
+"laravel-lang/locale-names" = "20.3.1"
+"laravel-lang/locales" = "20.3.1"
 "laravel-lang/native-locale-names" = "2.10.0"
+"laravel-lang/publisher" = "20.3.1"
 
 [regenerate]
 setup = "install-php-extensions @composer >/dev/null"
@@ -40,12 +47,12 @@ outputs = ["conformance/fixtures"]
 
 [fixtures]
 # The counting rule is in conformance/README.md.
-count = 4147
+count = 4573
 source = "self"
 
 [parity]
 level = "full"
-verified = 2026-12-11
+verified = 2026-12-14
 
 # Test paths, in full:
 #   core/tests = crates/laravel-rust-locales-core/tests/conformance.rs
@@ -544,3 +551,153 @@ tests = [
     "crates/laravel-rust-locales-core/tests/conformance.rs::names_one_matches_php",
     "conformance/fixtures/names.json#names:one:de:qwerty",
 ]
+
+# --- http-statuses 20.3.1 (via library 20.3.1) ---
+
+[[ability]]
+id = "http-statuses.locales"
+upstream = "laravel-lang/http-statuses: list of supported canonical locales (129)"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::http_statuses_match_php_for_every_locale",
+    "conformance/fixtures/http_statuses.json#http-statuses:locales",
+]
+core = true
+
+[[ability]]
+id = "http-statuses.get"
+upstream = "__('http-statuses.<key>', [], $locale): lookup by locale and status key"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::http_statuses_match_php_for_every_locale",
+    "conformance/fixtures/http_statuses.json#http-statuses:lookup:fr:404",
+    "conformance/fixtures/http_statuses.json#http-statuses:lookup:fr:unknownError",
+    "conformance/fixtures/http_statuses.json#http-statuses:missing:fr:not-a-code",
+]
+core = true
+
+[[ability]]
+id = "http-statuses.code"
+upstream = "__('http-statuses.<code>', [], $locale): lookup by numeric HTTP status code"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::http_statuses_match_php_for_every_locale",
+    "crates/laravel-rust-locales/tests/laravel_adapter.rs::http_status_helpers_follow_the_current_locale",
+    "conformance/fixtures/http_statuses.json#http-statuses:lookup:en:200",
+    "conformance/fixtures/http_statuses.json#http-statuses:lookup:de:418",
+    "conformance/fixtures/http_statuses.json#http-statuses:missing:en:999",
+]
+core = true
+
+[[ability]]
+id = "http-statuses.unknown-error"
+upstream = "__('http-statuses.unknownError', [], $locale): fallback text for unmapped HTTP status codes"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::http_statuses_match_php_for_every_locale",
+    "conformance/fixtures/http_statuses.json#http-statuses:lookup:fr:unknownError",
+    "conformance/fixtures/http_statuses.json#http-statuses:lookup:fr:0",
+    "conformance/fixtures/http_statuses.json#http-statuses:lookup:fr:520",
+]
+
+[[ability]]
+id = "http-statuses.message"
+upstream = "__('<English status phrase>', [], $locale): JSON status translation lookup"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::http_statuses_match_php_for_every_locale",
+    "crates/laravel-rust-locales/tests/laravel_adapter.rs::http_status_helpers_follow_the_current_locale",
+    "conformance/fixtures/http_statuses.json#http-statuses:message:fr:Not Found",
+    "conformance/fixtures/http_statuses.json#http-statuses:message:de:I'm a teapot",
+    "conformance/fixtures/http_statuses.json#http-statuses:missing:fr:message:Not A Real Status",
+]
+core = true
+
+[[ability]]
+id = "http-statuses.all"
+upstream = "Published {locale}/http-statuses.php and {locale}.json tables for all 129 locales"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::http_statuses_match_php_for_every_locale",
+    "conformance/fixtures/http_statuses.jsonl#http-statuses:codes:fr",
+    "conformance/fixtures/http_statuses.jsonl#http-statuses:messages:fr",
+]
+
+[[ability]]
+id = "http-statuses.fallback"
+upstream = "Translator fallback to en for empty, unknown or non-canonical locales"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::http_statuses_match_php_for_every_locale",
+    "conformance/fixtures/http_statuses.json#http-statuses:fallback:unknown:404",
+    "conformance/fixtures/http_statuses.json#http-statuses:fallback:empty:404",
+    "conformance/fixtures/http_statuses.json#http-statuses:fallback:null:404",
+    "conformance/fixtures/http_statuses.json#http-statuses:fallback:path:404",
+    "conformance/fixtures/http_statuses.json#http-statuses:fallback:unknown:message:Not Found",
+]
+core = true
+
+[[ability]]
+id = "http-statuses.service"
+upstream = "Current-locale HTTP status lookups on the application service and helpers"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::http_statuses_match_php_for_every_locale",
+    "crates/laravel-rust-locales/tests/laravel_adapter.rs::http_status_helpers_follow_the_current_locale",
+]
+
+# --- attributes 20.3.1 (via library 20.3.1) ---
+
+[[ability]]
+id = "attributes.locales"
+upstream = "laravel-lang/attributes: list of supported canonical locales (129)"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::attributes_match_php_for_every_locale",
+    "conformance/fixtures/attributes.json#attributes:locales",
+]
+core = true
+
+[[ability]]
+id = "attributes.get"
+upstream = "__('validation.attributes.<key>', [], $locale): lookup by locale and attribute key"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::attributes_match_php_for_every_locale",
+    "conformance/fixtures/attributes.json#attributes:lookup:fr:first_name",
+    "conformance/fixtures/attributes.json#attributes:lookup:de:date_of_birth",
+    "conformance/fixtures/attributes.json#attributes:missing:fr:nonexistent_field",
+]
+core = true
+
+[[ability]]
+id = "attributes.all"
+upstream = "Published {locale}/validation.php attributes table for all 129 locales"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::attributes_match_php_for_every_locale",
+    "conformance/fixtures/attributes.jsonl#attributes:all:fr",
+]
+
+[[ability]]
+id = "attributes.fallback"
+upstream = "Translator fallback to en for empty, unknown or non-canonical locales"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::attributes_match_php_for_every_locale",
+    "conformance/fixtures/attributes.json#attributes:fallback:unknown:first_name",
+    "conformance/fixtures/attributes.json#attributes:fallback:empty:email",
+    "conformance/fixtures/attributes.json#attributes:fallback:null:password",
+    "conformance/fixtures/attributes.json#attributes:fallback:path:email",
+]
+core = true
+
+[[ability]]
+id = "attributes.validation-labels"
+upstream = "Applying validation.attributes labels to validator fields in the current locale"
+status = "covered"
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::attributes_match_php_for_every_locale",
+    "crates/laravel-rust-locales/tests/laravel_adapter.rs::validation_uses_the_current_locale_for_attribute_labels",
+]
+core = true

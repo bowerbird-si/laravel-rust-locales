@@ -1,6 +1,6 @@
-# Locales and names
+# Locales and data
 
-This page explains the three things the package gives: the codes, the names, and the lists of the service, with the locale of a request.
+This page explains what the package gives: locale codes, locale names, HTTP status text, validation attribute names, the service lists, and the locale of a request.
 
 ## The codes
 
@@ -71,6 +71,64 @@ The lists are static: `native::get` gives back a reference into the binary, and 
 from disk. `LocaleNames::one` returns a `LocaleData` with the code, the application's alias for
 it, the native name and the localized name. An unknown display locale is
 `LocaleError::UnknownLocale`.
+
+## HTTP status text
+
+The `http_statuses` module (enabled by the default `http-statuses` Cargo feature) embeds the
+translated HTTP status tables of `laravel-lang/http-statuses` 20.3.1 for all 129 canonical locales:
+
+- 78 status keys from `http-statuses.php`: `"unknownError"`, `"0"`, and 76 numeric HTTP codes from
+  `"100"` to `"599"`;
+- 76 English status phrases from `http-statuses.json` (for JSON translation lookups such as
+  `"Not Found"`).
+
+An empty, `"0"`, `None`, or unrecognized locale falls back to `en` (`http_statuses::DEFAULT`). An
+unknown status key or phrase returns `None`; `code_or_unknown` falls back to that locale's
+`"unknownError"` text.
+
+```rust
+use laravel_rust_locales::{Locale, http_statuses};
+
+assert_eq!(http_statuses::locales().len(), 129);
+assert!(http_statuses::has_locale("fr"));
+assert!(!http_statuses::has_locale("fr_FR"));
+assert_eq!(http_statuses::get("fr", "404"), Some("Non trouvé"));
+assert_eq!(http_statuses::code(Locale::German, 418), Some("Ich bin eine Teekanne"));
+assert_eq!(http_statuses::code_or_unknown("fr", 999), "Erreur inconnue");
+assert_eq!(http_statuses::message("fr", "Not Found"), Some("Non trouvé"));
+assert_eq!(http_statuses::code("unknown", 404), Some("Not Found"));
+assert_eq!(http_statuses::all("fr").len(), 78);
+assert_eq!(http_statuses::messages("fr").len(), 76);
+```
+
+On the `Locales` service, `http_status(code)`, `http_status_key(key)`, `http_status_message(phrase)`,
+`http_statuses()` and the framework helper `http_status_text(StatusCode)` read the current
+application locale.
+
+## Validation attribute names
+
+The `attributes` module (enabled by the default `attributes` Cargo feature) embeds the 127
+translated validation attribute names of `laravel-lang/attributes` 20.3.1 (`validation.php`'s
+`attributes` array) for all 129 canonical locales.
+
+An empty, `"0"`, `None`, or unrecognized locale falls back to `en` (`attributes::DEFAULT`). An
+unknown attribute key returns `None`.
+
+```rust
+use laravel_rust_locales::{Locale, attributes};
+
+assert_eq!(attributes::locales().len(), 129);
+assert!(attributes::has_locale("de"));
+assert_eq!(attributes::get(Locale::French, "first_name"), Some("prénom"));
+assert_eq!(attributes::get("de", "date_of_birth"), Some("Geburtsdatum"));
+assert_eq!(attributes::get("unknown", "first_name"), Some("first name"));
+assert_eq!(attributes::get("fr", "nonexistent_field"), None);
+assert_eq!(attributes::all("fr").len(), 127);
+```
+
+On the `Locales` service, `attribute(key)` and `attributes()` read the current application locale,
+and `apply_validation_labels(rules, fields)` attaches those localized labels to a
+`laravel::validation::Rules` builder.
 
 ## The lists of the service
 

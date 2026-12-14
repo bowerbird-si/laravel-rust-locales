@@ -110,6 +110,100 @@ sorts by the localized name, and names that are equal keep the order of PHP's da
 sort does. To group by the first letter, take `localized.chars().next()`. The unused `Inject`
 import isn't needed here: the function takes the service, so a handler passes it on.
 
+## Localize validation field labels
+
+**Goal:** replace `:attribute` placeholders in `laravel::validation::Rules` errors with translated
+field names for the current request's locale.
+
+**Setup:** the default `attributes` feature must be enabled. `laravel-rust` 0.3 has no framework
+translator or automatic attribute-label hook on `Rules`, so pass the field names to
+`Locales::apply_validation_labels` before calling `validate`.
+
+```rust
+use laravel::Application;
+use laravel::validation::{Rule, Rules, ValidationError};
+use laravel_rust_locales::LocalesServiceProvider;
+use serde_json::json;
+
+#[tokio::main]
+async fn main() -> laravel::Result<()> {
+    let app = Application::configure()
+        .replace_env(laravel::config::Env::default())
+        .with_envs([("APP_LOCALE", "fr")])
+        .with_providers(|providers| {
+            providers.add(LocalesServiceProvider::new());
+        })
+        .create();
+
+    app.scope(async || {
+        let locales = laravel_rust_locales::locales().await?;
+        let rules = locales.apply_validation_labels(
+            Rules::new()
+                .field("first_name", [Rule::required().message("The :attribute field is required.")])
+                .field("custom_code", [Rule::required().message("The :attribute field is required.")]),
+            ["first_name", "custom_code"],
+        );
+
+        let input = serde_json::from_value(json!({})).unwrap();
+        let Err(ValidationError::Invalid(errors)) = rules.validate(&input).await else {
+            panic!("expected validation errors");
+        };
+
+        assert_eq!(errors.errors()["first_name"], ["The prénom field is required."]);
+        assert_eq!(errors.errors()["custom_code"], ["The custom code field is required."]);
+        Ok(())
+    })
+    .await
+}
+```
+
+**How it works:** `apply_validation_labels` looks up each named field in `attributes::get` using
+the current request's locale (falling back to `en`) and calls `Rules::label` when a translation
+exists. Fields not listed in `laravel-lang/attributes` (such as `custom_code`) keep the framework's
+default label.
+
+## Localized HTTP status text for error responses
+
+**Goal:** return translated HTTP status messages for the current request's locale.
+
+**Setup:** the default `http-statuses` feature must be enabled. Because `laravel-rust` 0.3
+hardcodes English status reasons in its default HTML error pages, use `locales.http_status_text`
+(or `laravel_rust_locales::http_status`) in your response builder, `Errors::render` callback, or
+custom error views.
+
+```rust
+use laravel::Application;
+use laravel::http::StatusCode;
+use laravel_rust_locales::LocalesServiceProvider;
+
+#[tokio::main]
+async fn main() -> laravel::Result<()> {
+    let app = Application::configure()
+        .replace_env(laravel::config::Env::default())
+        .with_envs([("APP_LOCALE", "de")])
+        .with_providers(|providers| {
+            providers.add(LocalesServiceProvider::new());
+        })
+        .create();
+
+    app.scope(async || {
+        let locales = laravel_rust_locales::locales().await?;
+        let text = locales.http_status_text(StatusCode::NOT_FOUND);
+        assert_eq!(text, Some("Nicht gefunden"));
+        assert_eq!(
+            laravel_rust_locales::http_status_message("Internal Server Error").await?,
+            Some("Interner Serverfehler")
+        );
+        Ok(())
+    })
+    .await
+}
+```
+
+**How it works:** `http_status_text` maps a `laravel::http::StatusCode` to its numeric code and
+looks it up in the current request's locale, falling back to `en` when the locale is unavailable.
+For unmapped custom status codes, pass the current locale to `http_statuses::code_or_unknown`.
+
 ## Without Laravel for Rust
 
 **Goal:** use the same service in a program that doesn't run on the framework: a command-line tool,

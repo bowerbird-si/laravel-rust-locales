@@ -1,5 +1,5 @@
-tagline = "Rust port of laravel-lang/locales: locale codes, names in every language, installed locales and aliases"
-lead = "The three locale packages of Laravel-Lang in one crate for Laravel for Rust: the canonical code of each of the 129 locales, the name of every locale as every locale writes it, and a service that tells which locales are installed and protected, resolves aliases and sets the locale of a request. The data is compiled into the binary and tested against fixtures that the PHP packages generate."
+tagline = "Rust port of laravel-lang/locales, http-statuses and attributes: locale data and service for Laravel"
+lead = "Five Laravel-Lang packages in one crate for Laravel for Rust: the 129 canonical locale codes, locale names in every language, HTTP status text, validation attribute labels, and a service for installed locales, aliases and per-request switching. The data is compiled into the binary and tested against PHP fixtures."
 install = "laravel-rust-locales = \"0.2\""
 
 [[feature]]
@@ -9,6 +9,14 @@ text = "An enum with the 129 canonical locales of Laravel-Lang, from af to zu, w
 [[feature]]
 title = "Names in every language"
 text = "Each locale named in every other locale, plus the native names. Static data in the binary, in three sort orders."
+
+[[feature]]
+title = "HTTP status text"
+text = "Translated HTTP status codes and English status phrases across all 129 locales, with English fallback and StatusCode helpers."
+
+[[feature]]
+title = "Validation attributes"
+text = "Translated validation attribute names across all 129 locales, with a helper to apply localized labels to Laravel validation rules."
 
 [[feature]]
 title = "Installed and protected locales"
@@ -21,6 +29,10 @@ text = "Set the locale for the current request, job or command, and listen for t
 [[example]]
 title = "Ask for a locale"
 code = "let locales = laravel_rust_locales::locales().await?;\nlet french = locales.info(\"fr\")?;\nassert_eq!(french.native, \"Français\");"
+
+[[example]]
+title = "HTTP statuses and validation attributes"
+code = "assert_eq!(http_statuses::code(\"fr\", 404), Some(\"Non trouvé\"));\nassert_eq!(attributes::get(\"fr\", \"first_name\"), Some(\"prénom\"));"
 
 [[example]]
 title = "The names, without an application"

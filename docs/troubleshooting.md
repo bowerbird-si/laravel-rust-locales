@@ -55,3 +55,25 @@ application runs.
 **Fix:** run the code inside the application. Spawn with `laravel::task::spawn`, which carries the
 context, or run it in `Application::scope`. Outside an application altogether, use the core crate
 with `LocalApplication`; see [Without Laravel for Rust](cookbook.md#without-laravel-for-rust).
+
+## HTTP status or attribute lookup returns English for an alias
+
+**Symptom:** `http_statuses::code("de-CH", 404)` or `attributes::get("fr_FR", "first_name")`
+returns English text instead of the aliased locale's translation.
+
+**Cause:** the standalone `http_statuses` and `attributes` functions accept canonical Laravel-Lang
+locale codes (`de_CH`, `fr`) and fall back to `en` for unrecognized codes, because they do not know
+your application's `LocalizationConfig.aliases`.
+
+**Fix:** resolve the alias through the service first (`locales.from_alias("de-CH")`) or use the
+current-locale methods on `Locales` (`locales.http_status(404)`, `locales.attribute("first_name")`).
+
+## Validation errors still show English field names
+
+**Symptom:** `Rules::validate` formats `:attribute` using the raw field name even when `APP_LOCALE`
+is set to `"fr"`.
+
+**Cause:** `laravel-rust` 0.3 has no framework translator or global attribute-label hook on `Rules`.
+
+**Fix:** pass the rule builder through `locales.apply_validation_labels(rules, ["first_name", ...])`
+before calling `validate`. See [Localize validation field labels](cookbook.md#localize-validation-field-labels).

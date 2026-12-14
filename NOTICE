@@ -6,7 +6,7 @@ from, the following projects of the Laravel-Lang team. That code and data remain
 project's licence, whose notice follows.
 
 --------------------------------------------------------------------------------
-laravel-lang/locales 20.2.0
+laravel-lang/locales 20.3.1
 https://github.com/Laravel-Lang/locales
 Licence: MIT
 
@@ -33,7 +33,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-laravel-lang/locale-list 20.2.0
+laravel-lang/locale-list 20.3.1
 https://github.com/Laravel-Lang/locale-list
 Licence: MIT
 
@@ -60,7 +60,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-laravel-lang/locale-names 20.2.0
+laravel-lang/locale-names 20.3.1
 https://github.com/Laravel-Lang/locale-names
 Licence: MIT
 
@@ -113,3 +113,94 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+--------------------------------------------------------------------------------
+laravel-lang/http-statuses 20.3.1
+https://github.com/Laravel-Lang/http-statuses
+Commit: db2dea20bca4f4d3038152f2df9d9b3ac3e6f0d1
+Licence: MIT. The HTTP status keys and messages in
+`crates/laravel-rust-locales-core/data/http-statuses.json.gz` come from its
+`source/http-statuses.php` and `source/http-statuses.json` files.
+
+# The MIT License
+
+Copyright (c) Andrey Helldar, Laravel-Lang Team
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+--------------------------------------------------------------------------------
+laravel-lang/attributes 20.3.1
+https://github.com/Laravel-Lang/attributes
+Commit: b59f4b4d94ebaae6edff50f1e77300d9f298d2b0
+Licence: MIT. The validation attribute keys in
+`crates/laravel-rust-locales-core/data/attributes.json.gz` come from its
+`source/validation.php` file.
+
+# The MIT License
+
+Copyright (c) Andrey Helldar, Laravel-Lang Team
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+--------------------------------------------------------------------------------
+laravel-lang/library 20.3.1
+https://github.com/Laravel-Lang/library
+Commit: 1181b800218b37985e338792c71405d5c741f4a6
+Licence: MIT. The per-locale translations in
+`crates/laravel-rust-locales-core/data/http-statuses.json.gz` and
+`crates/laravel-rust-locales-core/data/attributes.json.gz` come from its
+`locales/*/default.json` files.
+
+# The MIT License
+
+Copyright (c) Andrey Helldar, Laravel-Lang Team
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

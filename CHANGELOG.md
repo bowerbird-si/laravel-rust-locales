@@ -6,6 +6,25 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+### Added
+
+- `http_statuses` module (behind the default `http-statuses` feature): translated HTTP status text
+  for 78 status keys and 76 English status phrases across all 129 canonical locales, with fallback
+  to `en`, generated from `laravel-lang/http-statuses` 20.3.1 and `laravel-lang/library` 20.3.1.
+- `attributes` module (behind the default `attributes` feature): 127 translated validation
+  attribute names across all 129 canonical locales, with fallback to `en`, generated from
+  `laravel-lang/attributes` 20.3.1 and `laravel-lang/library` 20.3.1.
+- Current-locale methods on `Locales` (`http_status`, `http_status_key`, `http_status_message`,
+  `http_statuses`, `attribute`, `attributes`), Laravel adapter helpers (`http_status_text`,
+  `apply_validation_labels`, and async crate-root helpers), and PHP parity fixtures covering every
+  locale.
+
+### Changed
+
+- Upgraded the package kit pin to `v0.3.23` and aligned the `laravel-lang/*` 20.x oracle pin to
+  `20.3.1` (existing `locales`, `locale-list`, `locale-names` and `native-locale-names` outputs are
+  unchanged).
+
 ## [0.2.0] - 2026-12-11
 
 Requires `laravel-rust` 0.3 (was 0.2).
