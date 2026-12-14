@@ -21,7 +21,7 @@ attributes = ["laravel-rust-locales-core/attributes"]
 
 [dependencies]
 laravel-rust = { version = "0.3", default-features = false }
-laravel-rust-locales-core = { version = "0.2.0", path = "../laravel-rust-locales-core", default-features = false }
+laravel-rust-locales-core = { version = "0.3.0", path = "../laravel-rust-locales-core", default-features = false }
 
 [dev-dependencies]
 serde_json = "1"

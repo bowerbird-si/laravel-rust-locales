@@ -1793,7 +1793,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-rust-locales"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "laravel-rust",
  "laravel-rust-locales-core",
@@ -1803,7 +1803,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-rust-locales-core"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "flate2",
  "serde",

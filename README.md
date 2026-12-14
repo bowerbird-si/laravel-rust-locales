@@ -19,7 +19,7 @@ packages generate.
 
 ```toml
 [dependencies]
-laravel-rust-locales = "0.2"
+laravel-rust-locales = "0.3"
 ```
 
 ```rust
@@ -191,7 +191,7 @@ Getters drop PHP's `get` prefix, and [Migrating from PHP](https://github.com/bow
 
 ```toml
 [dependencies]
-laravel-rust-locales = "0.2"
+laravel-rust-locales = "0.3"
 ```
 
 Code that doesn't use Laravel for Rust can depend on `laravel-rust-locales-core` the same way: the

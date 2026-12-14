@@ -95,7 +95,7 @@ Disable default features to omit tables your application does not use:
 
 ```toml
 [dependencies]
-laravel-rust-locales = { version = "0.2", default-features = false, features = ["attributes"] }
+laravel-rust-locales = { version = "0.3", default-features = false, features = ["attributes"] }
 ```
 
 ## The language directory
