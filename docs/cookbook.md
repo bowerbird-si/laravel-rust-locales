@@ -205,14 +205,15 @@ looks it up in the current request's locale, falling back to `en` when the local
 For unmapped custom status codes, pass the current locale to `http_statuses::code_or_unknown`.
 
 In a synchronous `Errors::render` callback (where you cannot `.await` the crate-root helpers),
-read the locale from request context (or a request header) and return a response that preserves
-`status`:
+publish the resolved request locale into visible request context from your locale middleware (or a
+`LocaleUpdated` listener) with `context::add("locale", locales.current(false))`, then read it in
+the renderer and return a response that preserves `status`:
 
 ```rust
 use laravel::context;
 use laravel::errors::Errors;
 use laravel::http::{IntoResponse, Json};
-use laravel_rust_locales::http_statuses;
+use laravel_rust_locales::{Locales, http_statuses};
 use serde_json::json;
 
 #[derive(Debug)]
@@ -225,6 +226,11 @@ impl std::fmt::Display for MissingOrder {
 }
 
 impl std::error::Error for MissingOrder {}
+
+/// Call once per request in locale middleware (and after `locales.set(...)`).
+fn record_request_locale(locales: &Locales) {
+    context::add("locale", locales.current(false));
+}
 
 fn configure_errors(errors: &mut Errors) {
     errors

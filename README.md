@@ -156,10 +156,11 @@ Four come from Rust and from the framework:
   `unknownError` text.
 - **Standalone status and attribute lookups fall back to `en`.** Laravel's `Translator::get()` uses
   the application's current locale for `null`, `""` and `"0"` and its configured `fallback_locale`
-  for an unknown locale (while JSON lookups return the English phrase). The standalone
+  for an unknown locale in PHP files, while JSON lookups return the English phrase. The standalone
   `http_statuses` and `attributes` functions have no application state and fall back to `en`; the
-  `Locales` service methods (`http_status`, `attribute`, and friends) follow the application's
-  current and fallback locales.
+  `Locales` service methods (`http_status`, `http_status_message`, `attribute`, and friends) always
+  resolve through the application's current and fallback locales, so `http_status_message` also
+  uses `fallback_locale` when the current locale is unavailable.
 
 One is a check PHP makes for a filesystem that also writes:
 

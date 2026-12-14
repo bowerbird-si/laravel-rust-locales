@@ -624,7 +624,7 @@ tests = [
 id = "http-statuses.fallback"
 upstream = "Translator::get() locale fallback: uses current locale for null/''/'0' and configured fallback_locale for unknown locales (JSON returns the key phrase)"
 status = "diverged"
-reason = "Laravel's Translator uses the application's current locale for null, '' and '0' and its configured fallback_locale for unknown locales. Standalone http_statuses functions have no application state and always fall back to en; Locales service methods use the application's current and fallback locales."
+reason = "Laravel's Translator uses the application's current locale for null, '' and '0' and its configured fallback_locale for unknown locales in PHP files, while JSON lookups return the English key phrase for an unknown locale. Standalone http_statuses functions have no application state and always fall back to en; Locales service methods (including http_status_message) resolve through the application's current and fallback locales."
 tests = [
     "crates/laravel-rust-locales-core/tests/conformance.rs::http_statuses_match_php_for_every_locale",
     "conformance/fixtures/http_statuses.json#http-statuses:translator:unknown:404",

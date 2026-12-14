@@ -1225,11 +1225,21 @@ fn http_statuses_match_php_for_every_locale() {
                 assert_eq!(json!(service.http_status_key(key)), *expected, "case {id}");
             }
             ["translator-fr-de", "unknown", "message", phrase] => {
-                // PHP's JSON translator returns the English phrase; standalone lookup falls back to `en`.
+                // PHP's JSON translator returns the English phrase; standalone lookup falls back to `en`,
+                // while `Locales::http_status_message` follows the application's configured fallback (`de`).
                 assert_eq!(
                     json!(http_statuses::message("qwerty", phrase)),
                     *expected,
                     "case {id}"
+                );
+                let service = Locales::new(
+                    Arc::new(LocalApplication::new("qwerty", "de", "/nonexistent")),
+                    Aliases::new(),
+                );
+                assert_eq!(
+                    service.http_status_message(phrase),
+                    http_statuses::message("de", phrase),
+                    "case {id}: service fallback"
                 );
             }
             ["translator-fr-de", locale @ ("null" | "empty" | "zero"), key] => {
