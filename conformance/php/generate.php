@@ -39,6 +39,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Translation\TranslationServiceProvider;
 use LaravelLang\Config\LangConfigServiceProvider;
+use LaravelLang\Filesystem\Filesystem as LangFilesystem;
 use LaravelLang\LocaleList\Direction;
 use LaravelLang\LocaleList\Locale;
 use LaravelLang\LocaleNames\LocaleData;
@@ -51,6 +52,11 @@ use LaravelLang\NativeLocaleNames\Helpers\Arr;
 use LaravelLang\NativeLocaleNames\Helpers\Path;
 use LaravelLang\NativeLocaleNames\LocaleNames as NativeLocaleNames;
 use LaravelLang\NativeLocaleNames\Services\Filesystem;
+use LaravelLang\Publisher\Collectors\PluginCollector;
+use LaravelLang\Publisher\Collectors\SourceCollector;
+use LaravelLang\Publisher\Contracts\Decorator;
+use LaravelLang\Publisher\LangPublisherServiceProvider;
+use LaravelLang\Publisher\Loaders\TranslationLoader;
 
 const GENERATOR = 'conformance/php/generate.php';
 const FORMAT_VERSION = 1;
@@ -128,6 +134,12 @@ function dataList(Collection $value): array
 function pairs(array $values): array
 {
     return array_map(fn ($key, $value) => [$key, $value], array_keys($values), $values);
+}
+
+/** An ordered array as `[string_key, value]` rows, preserving numeric status-code keys as strings. */
+function stringPairs(array $values): array
+{
+    return array_map(fn ($key, $value) => [(string) $key, $value], array_keys($values), $values);
 }
 
 /** The id of a locale in a case id: `null` for none, `enum-<name>` for an enum case. */
@@ -365,6 +377,149 @@ foreach ([null, Locale::French, new LocaleData('fr', 'fr_FR', 'Français', 'Fren
 }
 writeJson('normalize.json', ['cases' => rows($normalizeCases)]);
 
+// ---------------------------------------------------------------------------
+// 6. http-statuses and 7. attributes: translated through laravel-lang/publisher
+//    from laravel-lang/http-statuses, laravel-lang/attributes and laravel-lang/library.
+// ---------------------------------------------------------------------------
+$pubApp = makeApp('en', 'en', [], []);
+$pubApp->register(LangPublisherServiceProvider::class);
+$langFs = $pubApp->make(LangFilesystem::class);
+$plugins = $pubApp->make(PluginCollector::class)->find();
+$sources = $pubApp->make(SourceCollector::class)->all($plugins);
+$translationLoader = $pubApp->make(TranslationLoader::class);
+$decorator = $pubApp->make(Decorator::class);
+$libraryPath = $langFs->libraryPath();
+if ($libraryPath === null) {
+    throw new RuntimeException('laravel-lang/library path could not be resolved');
+}
+
+$httpCodeSource = $sources['{locale}/http-statuses.php'][0]['items'] ?? null;
+$httpMsgSource = $sources['{locale}.json'][0]['items'] ?? null;
+$attrSourceDotted = $sources['{locale}/validation.php'][0]['items'] ?? null;
+if (! is_array($httpCodeSource) || ! is_array($httpMsgSource) || ! is_array($attrSourceDotted)) {
+    throw new RuntimeException('expected http-statuses and attributes sources from PluginCollector');
+}
+
+$attrSource = [];
+foreach ($attrSourceDotted as $key => $english) {
+    if (! is_string($key) || ! str_starts_with($key, 'attributes.')) {
+        throw new RuntimeException("unexpected validation.php source key: {$key}");
+    }
+    $attrSource[substr($key, strlen('attributes.'))] = $english;
+}
+
+$translateMap = static function (array $source, array $library, Decorator $decorator, string $locale): array {
+    $out = [];
+    foreach ($source as $key => $english) {
+        $translated = $library[(string) $english] ?? (string) $english;
+        $out[(string) $key] = $decorator->convert($locale, (string) $translated);
+    }
+
+    return $out;
+};
+
+$sortedCodes = $codes;
+sort($sortedCodes, SORT_STRING);
+
+$httpByLocale = [];
+$httpMsgByLocale = [];
+$attrByLocale = [];
+$httpJsonl = [];
+$attrJsonl = [];
+
+foreach ($sortedCodes as $locale) {
+    $library = $translationLoader->get($libraryPath, $locale);
+
+    $httpTranslated = $translateMap($httpCodeSource, $library, $decorator, $locale);
+    $httpMsgTranslated = $translateMap($httpMsgSource, $library, $decorator, $locale);
+    $attrTranslated = $translateMap($attrSource, $library, $decorator, $locale);
+
+    $httpByLocale[$locale] = $httpTranslated;
+    $httpMsgByLocale[$locale] = $httpMsgTranslated;
+    $attrByLocale[$locale] = $attrTranslated;
+
+    $httpJsonl["http-statuses:codes:{$locale}"] = stringPairs($httpTranslated);
+    $httpJsonl["http-statuses:messages:{$locale}"] = stringPairs($httpMsgTranslated);
+    $attrJsonl["attributes:all:{$locale}"] = stringPairs($attrTranslated);
+}
+
+writeJsonl('http_statuses.jsonl', rows($httpJsonl));
+writeJsonl('attributes.jsonl', rows($attrJsonl));
+
+// Publish `en` and `fr` into the oracle's lang directory so Laravel's Translator proves lookup + fallback.
+$langDir = dirname(__DIR__) . '/lang';
+$langFs->storeArray("{$langDir}/en/http-statuses.php", $httpByLocale['en']);
+$langFs->storeArray("{$langDir}/fr/http-statuses.php", $httpByLocale['fr']);
+$langFs->storeArray("{$langDir}/en.json", $httpMsgByLocale['en']);
+$langFs->storeArray("{$langDir}/fr.json", $httpMsgByLocale['fr']);
+$langFs->storeArray("{$langDir}/en/validation.php", ['attributes' => $attrByLocale['en']]);
+$langFs->storeArray("{$langDir}/fr/validation.php", ['attributes' => $attrByLocale['fr']]);
+
+$translator = $pubApp->make('translator');
+$transOrNull = static function (string $key, ?string $locale) use ($translator): ?string {
+    $resolved = ($locale === null || $locale === '' || $locale === '0') ? 'en' : $locale;
+    if (! $translator->has($key, $resolved, true)) {
+        return null;
+    }
+
+    return (string) $translator->get($key, [], $resolved, true);
+};
+$jsonMsgOrNull = static function (string $phrase, ?string $locale) use ($translator, $httpMsgByLocale): ?string {
+    $resolved = ($locale === null || $locale === '' || $locale === '0') ? 'en' : $locale;
+    if (! array_key_exists($phrase, $httpMsgByLocale['en'])) {
+        return null;
+    }
+
+    return (string) $translator->get($phrase, [], $resolved, true);
+};
+
+$httpCases = [
+    'http-statuses:locales' => $sortedCodes,
+    'http-statuses:keys' => array_map('strval', array_keys($httpCodeSource)),
+    'http-statuses:message-keys' => array_map('strval', array_keys($httpMsgSource)),
+    'http-statuses:lookup:en:200' => $httpByLocale['en']['200'],
+    'http-statuses:lookup:fr:404' => $httpByLocale['fr']['404'],
+    'http-statuses:lookup:fr:unknownError' => $httpByLocale['fr']['unknownError'],
+    'http-statuses:lookup:fr:0' => $httpByLocale['fr']['0'],
+    'http-statuses:lookup:fr:520' => $httpByLocale['fr']['520'],
+    'http-statuses:lookup:de:418' => $httpByLocale['de']['418'],
+    'http-statuses:lookup:ja:503' => $httpByLocale['ja']['503'],
+    'http-statuses:lookup:ar:403' => $httpByLocale['ar']['403'],
+    'http-statuses:message:en:Unknown Error' => $httpMsgByLocale['en']['Unknown Error'],
+    'http-statuses:message:fr:Not Found' => $httpMsgByLocale['fr']['Not Found'],
+    'http-statuses:message:de:I\'m a teapot' => $httpMsgByLocale['de']['I\'m a teapot'],
+    'http-statuses:fallback:unknown:404' => $transOrNull('http-statuses.404', 'qwerty'),
+    'http-statuses:fallback:empty:404' => $transOrNull('http-statuses.404', ''),
+    'http-statuses:fallback:null:404' => $transOrNull('http-statuses.404', null),
+    'http-statuses:fallback:zero:404' => $transOrNull('http-statuses.404', '0'),
+    'http-statuses:fallback:path:404' => $transOrNull('http-statuses.404', '../en'),
+    'http-statuses:fallback:unknown:message:Not Found' => $jsonMsgOrNull('Not Found', 'qwerty'),
+    'http-statuses:missing:en:999' => $transOrNull('http-statuses.999', 'en'),
+    'http-statuses:missing:fr:not-a-code' => $transOrNull('http-statuses.not-a-code', 'fr'),
+    'http-statuses:missing:fr:message:Not A Real Status' => $jsonMsgOrNull('Not A Real Status', 'fr'),
+];
+writeJson('http_statuses.json', ['cases' => rows($httpCases)]);
+
+$attrCases = [
+    'attributes:locales' => $sortedCodes,
+    'attributes:keys' => array_map('strval', array_keys($attrSource)),
+    'attributes:lookup:en:affiliate_url' => $attrByLocale['en']['affiliate_url'],
+    'attributes:lookup:fr:first_name' => $attrByLocale['fr']['first_name'],
+    'attributes:lookup:fr:password_confirmation' => $attrByLocale['fr']['password_confirmation'],
+    'attributes:lookup:fr:email' => $attrByLocale['fr']['email'],
+    'attributes:lookup:de:date_of_birth' => $attrByLocale['de']['date_of_birth'],
+    'attributes:lookup:es:postal_code' => $attrByLocale['es']['postal_code'],
+    'attributes:lookup:ja:address' => $attrByLocale['ja']['address'],
+    'attributes:fallback:unknown:first_name' => $transOrNull('validation.attributes.first_name', 'qwerty'),
+    'attributes:fallback:empty:email' => $transOrNull('validation.attributes.email', ''),
+    'attributes:fallback:null:password' => $transOrNull('validation.attributes.password', null),
+    'attributes:fallback:zero:email' => $transOrNull('validation.attributes.email', '0'),
+    'attributes:fallback:path:email' => $transOrNull('validation.attributes.email', '../en'),
+    'attributes:missing:en:nonexistent_field' => $transOrNull('validation.attributes.nonexistent_field', 'en'),
+    'attributes:missing:fr:nonexistent_field' => $transOrNull('validation.attributes.nonexistent_field', 'fr'),
+];
+writeJson('attributes.json', ['cases' => rows($attrCases)]);
+
 // A file from an earlier run that this run didn't write is stale: it isn't a result of this oracle.
 foreach (glob($outDir . '/*') ?: [] as $path) {
     if (! in_array(basename($path), [...$written, ...WITHOUT_CASES], true)) {
@@ -385,7 +540,16 @@ foreach (InstalledVersions::getInstalledPackages() as $package) {
 }
 ksort($packages);
 $commits = [];
-foreach (['laravel-lang/native-locale-names', 'laravel-lang/locale-list', 'laravel-lang/locales', 'laravel-lang/locale-names'] as $package) {
+foreach ([
+    'laravel-lang/native-locale-names',
+    'laravel-lang/locale-list',
+    'laravel-lang/locales',
+    'laravel-lang/locale-names',
+    'laravel-lang/http-statuses',
+    'laravel-lang/attributes',
+    'laravel-lang/library',
+    'laravel-lang/publisher',
+] as $package) {
     $commits[$package] = InstalledVersions::getReference($package);
 }
 writeJson('manifest.json', [

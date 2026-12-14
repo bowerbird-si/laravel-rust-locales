@@ -2,22 +2,29 @@
     "generator": "conformance/php/generate.php",
     "php": "8.5.12",
     "packages": {
-        "laravel-lang/config": "20.2.0",
-        "laravel-lang/exceptions": "20.2.0",
-        "laravel-lang/filesystem": "20.2.0",
-        "laravel-lang/library": "20.2.0",
-        "laravel-lang/locale-list": "20.2.0",
-        "laravel-lang/locale-names": "20.2.0",
-        "laravel-lang/locales": "20.2.0",
+        "laravel-lang/attributes": "20.3.1",
+        "laravel-lang/config": "20.3.1",
+        "laravel-lang/exceptions": "20.3.1",
+        "laravel-lang/filesystem": "20.3.1",
+        "laravel-lang/http-statuses": "20.3.1",
+        "laravel-lang/library": "20.3.1",
+        "laravel-lang/locale-list": "20.3.1",
+        "laravel-lang/locale-names": "20.3.1",
+        "laravel-lang/locales": "20.3.1",
         "laravel-lang/native-locale-names": "2.10.0",
+        "laravel-lang/publisher": "20.3.1",
         "laravel/framework": "v13.45.0"
     },
     "upstream_commits": {
         "laravel-lang/native-locale-names": "29d247897855a7bff9910090c94a262e7933d86d",
         "laravel-lang/locale-list": "a8c832b7f5c0eadc649c075c25f84be811348a6a",
         "laravel-lang/locales": "bb32600286b8a9ee522a0b396f67b86ffd01d6e2",
-        "laravel-lang/locale-names": "b8521fc08533b6f106d31513517327d9f54a4ced"
+        "laravel-lang/locale-names": "b8521fc08533b6f106d31513517327d9f54a4ced",
+        "laravel-lang/http-statuses": "db2dea20bca4f4d3038152f2df9d9b3ac3e6f0d1",
+        "laravel-lang/attributes": "b59f4b4d94ebaae6edff50f1e77300d9f298d2b0",
+        "laravel-lang/library": "1181b800218b37985e338792c71405d5c741f4a6",
+        "laravel-lang/publisher": "987a55e420edbaedfa2b3bbfd944e4184056d01e"
     },
     "format_version": 1,
-    "cases": 4147
+    "cases": 4573
 }

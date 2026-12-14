@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
 """Build the data the core crate embeds, from the pinned laravel-lang packages.
 
-Three files come out of it, never edited by hand:
+Five files come out of it, never edited by hand:
 
-    data/native-names.json.gz  one gzip-compressed JSON object: display locale -> [[code, name], ...],
-                               the 130 files of laravel-lang/native-locale-names in their own order
-    data/PROVENANCE.json       where those files came from, and their hashes
-    src/locale_list.rs         the `Locale` enum and its tables, from laravel-lang/locale-list
+    data/native-names.json.gz   one gzip-compressed JSON object: display locale -> [[code, name], ...],
+                                the 130 files of laravel-lang/native-locale-names in their own order
+    data/http-statuses.json.gz  one gzip-compressed JSON object: HTTP status keys, message keys and
+                                translations for all 129 locales from laravel-lang/http-statuses and
+                                laravel-lang/library
+    data/attributes.json.gz     one gzip-compressed JSON object: validation attribute keys and
+                                translations for all 129 locales from laravel-lang/attributes and
+                                laravel-lang/library
+    data/PROVENANCE.json        where those files came from, and their hashes
+    src/locale_list.rs          the `Locale` enum and its tables, from laravel-lang/locale-list
 
 The data of laravel-lang/locale-names is not embedded: every row of it is two rows of
 native-locale-names (`native` is the `_native` file, `localized` is the display locale's file), so
@@ -25,6 +31,7 @@ import gzip
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -34,6 +41,10 @@ DATA = CRATE / "data"
 NATIVE = "laravel-lang/native-locale-names"
 LIST = "laravel-lang/locale-list"
 NAMES = "laravel-lang/locale-names"
+HTTP_STATUSES = "laravel-lang/http-statuses"
+ATTRIBUTES = "laravel-lang/attributes"
+LIBRARY = "laravel-lang/library"
+PUBLISHER = "laravel-lang/publisher"
 DEFAULT = "_native"
 
 
@@ -94,6 +105,157 @@ def check_derived(names: dict, rows: dict) -> None:
 def parse_enum(source: str) -> list:
     """The cases of PHP's `Locale` enum, in the order it declares them."""
     return re.findall(r"^\s*case\s+(\w+)\s*=\s*'([^']+)';", source, re.M)
+
+
+def read_php_array(path: Path) -> list:
+    """Load a PHP file returning an array as an ordered list of [str_key, value] pairs."""
+    code = (
+        "$data = require $argv[1]; "
+        "$pairs = []; "
+        "foreach ($data as $k => $v) { $pairs[] = [(string) $k, $v]; } "
+        "echo json_encode($pairs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);"
+    )
+    proc = subprocess.run(["php", "-r", code, "--", str(path)], check=True, capture_output=True, text=True)
+    return json.loads(proc.stdout)
+
+
+def read_library_locales(vendor: Path, expected_codes: list[str]) -> dict[str, dict[str, str]]:
+    """Load laravel-lang/library/locales/<locale>/default.json for every canonical locale."""
+    locales_dir = vendor / LIBRARY / "locales"
+    found = sorted(p.name for p in locales_dir.iterdir() if p.is_dir())
+    if found != sorted(expected_codes):
+        sys.exit(f"{LIBRARY} locales ({len(found)}) do not match Locale enum ({len(expected_codes)})")
+    result = {}
+    for code in found:
+        default_path = locales_dir / code / "default.json"
+        if not default_path.is_file():
+            sys.exit(f"missing {default_path}")
+        result[code] = json.loads(default_path.read_text("utf-8"))
+    return result
+
+
+def write_http_statuses(vendor: Path, library: dict[str, dict[str, str]], provenance: dict, http_source: dict, library_source: dict) -> None:
+    php_path = vendor / HTTP_STATUSES / "source" / "http-statuses.php"
+    json_path = vendor / HTTP_STATUSES / "source" / "http-statuses.json"
+    code_pairs = read_php_array(php_path)
+    msg_pairs = json.loads(json_path.read_text("utf-8"), object_pairs_hook=list)
+
+    for k, v in msg_pairs:
+        if k != v:
+            sys.exit(f"http-statuses.json entry {k!r} != {v!r}")
+    message_keys = [k for k, _ in msg_pairs]
+    msg_index = {phrase: idx for idx, phrase in enumerate(message_keys)}
+
+    keys = []
+    key_to_message = []
+    seen_phrases = set()
+    for key, english in code_pairs:
+        if not isinstance(english, str) or english not in msg_index:
+            sys.exit(f"http-statuses.php key {key!r} -> {english!r} missing from http-statuses.json")
+        keys.append(key)
+        key_to_message.append(msg_index[english])
+        seen_phrases.add(english)
+
+    if seen_phrases != set(message_keys):
+        sys.exit("http-statuses.json keys do not match unique values of http-statuses.php")
+
+    locales = {}
+    for code in sorted(library):
+        dic = library[code]
+        locales[code] = [str(dic.get(phrase, phrase)) for phrase in message_keys]
+
+    payload = json.dumps(
+        {
+            "keys": keys,
+            "message_keys": message_keys,
+            "key_to_message": key_to_message,
+            "locales": locales,
+        },
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    raw = payload.encode("utf-8")
+    bundle = DATA / "http-statuses.json.gz"
+    bundle.write_bytes(gzip.compress(raw, compresslevel=9, mtime=0))
+    provenance["http_statuses"] = {
+        "source": {
+            **http_source,
+            "files": {
+                "source/http-statuses.php": sha256(php_path),
+                "source/http-statuses.json": sha256(json_path),
+            },
+        },
+        "library": library_source,
+        "bundle": {
+            "path": bundle.relative_to(CRATE).as_posix(),
+            "sha256": sha256(bundle),
+            "text_sha256": hashlib.sha256(raw).hexdigest(),
+            "bytes": len(raw),
+            "locales": len(locales),
+            "keys": len(keys),
+            "message_keys": len(message_keys),
+        },
+    }
+    print(f"{bundle.relative_to(ROOT)}: {len(locales)} locales, {len(keys)} keys, {len(message_keys)} messages")
+
+
+def write_attributes(vendor: Path, library: dict[str, dict[str, str]], provenance: dict, attr_source: dict, library_source: dict) -> None:
+    php_path = vendor / ATTRIBUTES / "source" / "validation.php"
+    top_pairs = dict(read_php_array(php_path))
+    if "attributes" not in top_pairs or not isinstance(top_pairs["attributes"], dict):
+        sys.exit(f"{php_path} has no 'attributes' map")
+    # Preserve exact PHP source order via json_encode on $data['attributes'].
+    code = (
+        "$data = require $argv[1]; "
+        "$pairs = []; "
+        "foreach ($data['attributes'] as $k => $v) { $pairs[] = [(string) $k, $v]; } "
+        "echo json_encode($pairs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);"
+    )
+    proc = subprocess.run(["php", "-r", code, "--", str(php_path)], check=True, capture_output=True, text=True)
+    attr_pairs = json.loads(proc.stdout)
+
+    keys = []
+    english_values = []
+    for key, english in attr_pairs:
+        if not isinstance(key, str) or not isinstance(english, str):
+            sys.exit(f"validation.php attribute {key!r} has non-string value {english!r}")
+        keys.append(key)
+        english_values.append(english)
+
+    locales = {}
+    for code in sorted(library):
+        dic = library[code]
+        locales[code] = [str(dic.get(english, english)) for english in english_values]
+
+    payload = json.dumps(
+        {
+            "keys": keys,
+            "locales": locales,
+        },
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    raw = payload.encode("utf-8")
+    bundle = DATA / "attributes.json.gz"
+    bundle.write_bytes(gzip.compress(raw, compresslevel=9, mtime=0))
+    provenance["attributes"] = {
+        "source": {
+            **attr_source,
+            "files": {
+                "source/validation.php": sha256(php_path),
+            },
+        },
+        "library": library_source,
+        "bundle": {
+            "path": bundle.relative_to(CRATE).as_posix(),
+            "sha256": sha256(bundle),
+            "text_sha256": hashlib.sha256(raw).hexdigest(),
+            "bytes": len(raw),
+            "locales": len(locales),
+            "keys": len(keys),
+        },
+    }
+    print(f"{bundle.relative_to(ROOT)}: {len(locales)} locales, {len(keys)} keys")
 
 
 def write_names(native: dict, provenance: dict) -> None:
@@ -199,12 +361,28 @@ def main() -> None:
     native_source = package(args.php, NATIVE)
     list_source = package(args.php, LIST)
     names_source = package(args.php, NAMES)
-    if {native_source["license"], list_source["license"], names_source["license"]} != {"MIT"}:
+    http_source = package(args.php, HTTP_STATUSES)
+    attr_source = package(args.php, ATTRIBUTES)
+    library_source = package(args.php, LIBRARY)
+    publisher_source = package(args.php, PUBLISHER)
+    licenses = {
+        native_source["license"],
+        list_source["license"],
+        names_source["license"],
+        http_source["license"],
+        attr_source["license"],
+        library_source["license"],
+        publisher_source["license"],
+    }
+    if licenses != {"MIT"}:
         sys.exit("the packages aren't all MIT: see STANDARDS.md section 2 before reading their code")
 
     names = read_names(vendor / NATIVE / "data")
     check_native(names, names)
     check_derived(names, read_names(vendor / NAMES / "data"))
+
+    cases = parse_enum((vendor / LIST / "src" / "Locale.php").read_text("utf-8"))
+    library = read_library_locales(vendor, [code for _, code in cases])
 
     provenance = {
         "generator": "scripts/embed-data",
@@ -222,7 +400,10 @@ def main() -> None:
         "gzip": {"level": 9, "mtime": 0},
     }
     write_names(names, provenance)
-    write_enum(parse_enum((vendor / LIST / "src" / "Locale.php").read_text("utf-8")), names, list_source)
+    write_http_statuses(vendor, library, provenance, http_source, library_source)
+    write_attributes(vendor, library, provenance, attr_source, library_source)
+    (DATA / "PROVENANCE.json").write_text(json.dumps(provenance, indent=4, ensure_ascii=False) + "\n", "utf-8")
+    write_enum(cases, names, list_source)
 
 
 if __name__ == "__main__":

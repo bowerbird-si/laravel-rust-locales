@@ -6,8 +6,11 @@
     "require": {
         "php": "^8.4",
         "laravel/framework": "v13.45.0",
-        "laravel-lang/locales": "20.2.0",
-        "laravel-lang/native-locale-names": "2.10.0"
+        "laravel-lang/attributes": "20.3.1",
+        "laravel-lang/http-statuses": "20.3.1",
+        "laravel-lang/locales": "20.3.1",
+        "laravel-lang/native-locale-names": "2.10.0",
+        "laravel-lang/publisher": "20.3.1"
     },
     "config": {
         "sort-packages": true

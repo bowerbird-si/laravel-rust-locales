@@ -142,13 +142,13 @@
     },
     "derived_from_the_same_files": {
         "package": "laravel-lang/locale-names",
-        "version": "20.2.0",
+        "version": "20.3.1",
         "commit": "b8521fc08533b6f106d31513517327d9f54a4ced",
         "license": "MIT"
     },
     "enum": {
         "package": "laravel-lang/locale-list",
-        "version": "20.2.0",
+        "version": "20.3.1",
         "commit": "a8c832b7f5c0eadc649c075c25f84be811348a6a",
         "license": "MIT",
         "path": "src/Locale.php"
@@ -164,5 +164,57 @@
         "bytes": 394170,
         "display_locales": 130,
         "rows": 16770
+    },
+    "http_statuses": {
+        "source": {
+            "package": "laravel-lang/http-statuses",
+            "version": "20.3.1",
+            "commit": "db2dea20bca4f4d3038152f2df9d9b3ac3e6f0d1",
+            "license": "MIT",
+            "files": {
+                "source/http-statuses.php": "97b5380c543ad16fc87b50acdc8145611f995230175af127274e8a784c8f9942",
+                "source/http-statuses.json": "2f8e252c274a30d38e6db8a06aca89691534747d6d05dde4712220eb418aa070"
+            }
+        },
+        "library": {
+            "package": "laravel-lang/library",
+            "version": "20.3.1",
+            "commit": "1181b800218b37985e338792c71405d5c741f4a6",
+            "license": "MIT"
+        },
+        "bundle": {
+            "path": "data/http-statuses.json.gz",
+            "sha256": "d0967db3bdc1072d236441044e8c3c9778d84a0cf75ecf30b4d6d839c396905d",
+            "text_sha256": "8969cb138d28b554b86930fc3abf09b923ded487b68ad815effa1cd563dde276",
+            "bytes": 307271,
+            "locales": 129,
+            "keys": 78,
+            "message_keys": 76
+        }
+    },
+    "attributes": {
+        "source": {
+            "package": "laravel-lang/attributes",
+            "version": "20.3.1",
+            "commit": "b59f4b4d94ebaae6edff50f1e77300d9f298d2b0",
+            "license": "MIT",
+            "files": {
+                "source/validation.php": "da5b8aa9d20be0eecb6e3d82247652915e474e19559c6ce9e5c05d1729631e6e"
+            }
+        },
+        "library": {
+            "package": "laravel-lang/library",
+            "version": "20.3.1",
+            "commit": "1181b800218b37985e338792c71405d5c741f4a6",
+            "license": "MIT"
+        },
+        "bundle": {
+            "path": "data/attributes.json.gz",
+            "sha256": "e20e9325a38c409ac9a8c274e181d84b64f71e8a4fb3bfe327c1456256c0b640",
+            "text_sha256": "f065a1c217b04a9ca309b69fb3e774a90e2d3fc383748bd7294c82690a6cd1a9",
+            "bytes": 276787,
+            "locales": 129,
+            "keys": 127
+        }
     }
 }
