@@ -37,5 +37,15 @@ fn main() -> Result<(), laravel_rust_locales::LocaleError> {
     println!("The current locale calls itself {}", current.native);
     println!("Installed: {}", locales.installed(true).join(", "));
 
+    #[cfg(feature = "http-statuses")]
+    if let Some(text) = laravel_rust_locales::http_statuses::code(Locale::French, 404) {
+        println!("404 in French: {text}");
+    }
+
+    #[cfg(feature = "attributes")]
+    if let Some(label) = laravel_rust_locales::attributes::get(Locale::French, "first_name") {
+        println!("First name in French: {label}");
+    }
+
     Ok(())
 }

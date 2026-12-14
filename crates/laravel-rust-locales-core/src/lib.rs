@@ -1,16 +1,20 @@
 //! The locale data of the Laravel-Lang project, without a framework.
 //!
-//! A port of three packages of [Laravel-Lang](https://laravel-lang.com), all MIT:
+//! A port of the following packages of [Laravel-Lang](https://laravel-lang.com), all MIT:
 //!
-//! - [`laravel-lang/locale-list`](https://github.com/Laravel-Lang/locale-list) 20.2.0:
+//! - [`laravel-lang/locale-list`](https://github.com/Laravel-Lang/locale-list) 20.3.1:
 //!   [`Locale`], the canonical code of every locale the project publishes, and [`Direction`];
 //! - [`laravel-lang/native-locale-names`](https://github.com/Laravel-Lang/native-locale-names) 2.10.0:
 //!   [`native::get`], the name of every locale as it is written in each of them;
-//! - [`laravel-lang/locales`](https://github.com/Laravel-Lang/locales) 20.2.0: [`Locales`], the
+//! - [`laravel-lang/locales`](https://github.com/Laravel-Lang/locales) 20.3.1: [`Locales`], the
 //!   application-aware service, with the `LocaleData` objects of its dependency
-//!   `laravel-lang/locale-names` 20.2.0 ([`LocaleNames::one`] and [`LocaleNames::all`]).
+//!   `laravel-lang/locale-names` 20.3.1 ([`LocaleNames::one`] and [`LocaleNames::all`]);
+//! - [`laravel-lang/http-statuses`](https://github.com/Laravel-Lang/http-statuses) 20.3.1: HTTP status
+//!   codes and English phrases, enabled by the default `http-statuses` feature;
+//! - [`laravel-lang/attributes`](https://github.com/Laravel-Lang/attributes) 20.3.1: translated
+//!   validation attribute names, enabled by the default `attributes` feature.
 //!
-//! The names are compiled into the binary. Nothing is read from disk at runtime, except the
+//! The translation data is compiled into the binary. Nothing is read from disk at runtime, except the
 //! names of the entries in the application's language directory, which say which locales are
 //! installed. The tests compare every list with fixtures that the PHP packages generated.
 //!
@@ -43,8 +47,12 @@
 
 mod aliases;
 mod arg;
+#[cfg(feature = "attributes")]
+pub mod attributes;
 mod data;
 mod error;
+#[cfg(feature = "http-statuses")]
+pub mod http_statuses;
 mod locale;
 mod locales;
 mod names;

@@ -1085,3 +1085,203 @@ fn numeric_aliases_compare_as_php_does() {
     let position = |code: &str| available.iter().position(|locale| locale == code).unwrap();
     assert!(position("9") < position("2e999"));
 }
+
+#[cfg(any(feature = "http-statuses", feature = "attributes"))]
+fn translation_arg<'a>(case: &str, locale: &'a str) -> LocaleArg<'a> {
+    match (case, locale) {
+        ("fallback", "path") => LocaleArg::Code("../en"),
+        ("fallback", _) => input(locale),
+        _ => LocaleArg::Code(locale),
+    }
+}
+
+#[cfg(feature = "http-statuses")]
+#[test]
+fn http_statuses_match_php_for_every_locale() {
+    use laravel_rust_locales_core::http_statuses;
+
+    let mut codes = 0;
+    let mut messages = 0;
+    let mut cases = 0;
+    for (id, expected) in starting_with("http-statuses:") {
+        let parts: Vec<_> = id.split(':').collect();
+        let actual = match parts.as_slice() {
+            ["locales"] => json!(http_statuses::locales()),
+            ["keys"] => json!(http_statuses::keys()),
+            ["message-keys"] => json!(http_statuses::message_keys()),
+            ["codes", locale] => {
+                codes += 1;
+                assert!(http_statuses::has_locale(locale), "case {id}");
+                let service = Locales::new(
+                    Arc::new(LocalApplication::new(*locale, "en", "/nonexistent")),
+                    Aliases::new(),
+                );
+                let entries = http_statuses::all(*locale);
+                assert_eq!(service.http_statuses(), entries, "case {id}");
+                for &entry in entries {
+                    let key = entry.key();
+                    let text = Some(entry.text());
+                    assert_eq!(http_statuses::get(*locale, key), text, "case {id}:{key}");
+                    assert_eq!(service.http_status_key(key), text, "case {id}:{key}");
+                    if key != "unknownError" {
+                        let status = key
+                            .parse()
+                            .unwrap_or_else(|_| panic!("case {id}: invalid code {key}"));
+                        assert_eq!(http_statuses::code(*locale, status), text, "case {id}:{key}");
+                        assert_eq!(
+                            http_statuses::code_or_unknown(*locale, status),
+                            entry.text(),
+                            "case {id}:{key}"
+                        );
+                        assert_eq!(service.http_status(status), text, "case {id}:{key}");
+                    }
+                }
+                json!(
+                    entries
+                        .iter()
+                        .map(|entry| [entry.key(), entry.text()])
+                        .collect::<Vec<_>>()
+                )
+            }
+            ["messages", locale] => {
+                messages += 1;
+                let service = Locales::new(
+                    Arc::new(LocalApplication::new(*locale, "en", "/nonexistent")),
+                    Aliases::new(),
+                );
+                let entries = http_statuses::messages(*locale);
+                for &entry in entries {
+                    let (key, text) = (entry.key(), Some(entry.text()));
+                    assert_eq!(http_statuses::message(*locale, key), text, "case {id}:{key}");
+                    assert_eq!(service.http_status_message(key), text, "case {id}:{key}");
+                }
+                json!(
+                    entries
+                        .iter()
+                        .map(|entry| [entry.key(), entry.text()])
+                        .collect::<Vec<_>>()
+                )
+            }
+            [kind @ ("lookup" | "fallback" | "missing"), locale, key] => {
+                let arg = translation_arg(kind, locale);
+                let actual = http_statuses::get(arg, key);
+                if let Ok(status) = key.parse() {
+                    assert_eq!(
+                        json!(http_statuses::code(arg, status)),
+                        *expected,
+                        "case {id}: numeric lookup"
+                    );
+                }
+                json!(actual)
+            }
+            ["message", locale, phrase] => json!(http_statuses::message(*locale, phrase)),
+            [kind @ ("fallback" | "missing"), locale, "message", phrase] => {
+                json!(http_statuses::message(translation_arg(kind, locale), phrase))
+            }
+            _ => panic!("no replay for case http-statuses:{id}"),
+        };
+        assert_eq!(actual, *expected, "case http-statuses:{id}");
+        cases += 1;
+    }
+    assert_eq!((codes, messages, cases), (129, 129, 281));
+
+    for locale in ["", "0", "FR", "qwerty", "fr_FR", "../en"] {
+        assert!(!http_statuses::has_locale(locale), "locale {locale:?}");
+        assert_eq!(http_statuses::all(locale), http_statuses::all("en"));
+        assert_eq!(http_statuses::messages(locale), http_statuses::messages("en"));
+    }
+    assert_eq!(http_statuses::all(None), http_statuses::all("en"));
+    assert_eq!(http_statuses::messages(None), http_statuses::messages("en"));
+    assert_eq!(
+        json!(http_statuses::code_or_unknown("fr", 999)),
+        *value("http-statuses:lookup:fr:unknownError")
+    );
+    assert_eq!(
+        json!(http_statuses::code_or_unknown(None, u16::MAX)),
+        *value("http-statuses:message:en:Unknown Error")
+    );
+    for locale in [input("enum-fr"), input("data-fr")] {
+        assert_eq!(
+            json!(http_statuses::code(locale, 404)),
+            *value("http-statuses:lookup:fr:404")
+        );
+    }
+
+    let service = Locales::new(
+        Arc::new(LocalApplication::new("fr_FR", "en", "/nonexistent")),
+        Aliases::from([("fr", "fr_FR")]),
+    );
+    assert_eq!(
+        json!(service.http_status(404)),
+        *value("http-statuses:lookup:fr:404")
+    );
+    assert_eq!(service.http_status(999), None);
+    assert_eq!(service.http_status_key("not-a-code"), None);
+    assert_eq!(service.http_status_message("Not A Real Status"), None);
+}
+
+#[cfg(feature = "attributes")]
+#[test]
+fn attributes_match_php_for_every_locale() {
+    use laravel_rust_locales_core::attributes;
+
+    let mut tables = 0;
+    let mut cases = 0;
+    for (id, expected) in starting_with("attributes:") {
+        let parts: Vec<_> = id.split(':').collect();
+        let actual = match parts.as_slice() {
+            ["locales"] => json!(attributes::locales()),
+            ["keys"] => json!(attributes::keys()),
+            ["all", locale] => {
+                tables += 1;
+                assert!(attributes::has_locale(locale), "case {id}");
+                let service = Locales::new(
+                    Arc::new(LocalApplication::new(*locale, "en", "/nonexistent")),
+                    Aliases::new(),
+                );
+                let entries = attributes::all(*locale);
+                assert_eq!(service.attributes(), entries, "case {id}");
+                for &entry in entries {
+                    let (key, name) = (entry.key(), Some(entry.name()));
+                    assert_eq!(attributes::get(*locale, key), name, "case {id}:{key}");
+                    assert_eq!(service.attribute(key), name, "case {id}:{key}");
+                }
+                json!(
+                    entries
+                        .iter()
+                        .map(|entry| [entry.key(), entry.name()])
+                        .collect::<Vec<_>>()
+                )
+            }
+            [kind @ ("lookup" | "fallback" | "missing"), locale, key] => {
+                json!(attributes::get(translation_arg(kind, locale), key))
+            }
+            _ => panic!("no replay for case attributes:{id}"),
+        };
+        assert_eq!(actual, *expected, "case attributes:{id}");
+        cases += 1;
+    }
+    assert_eq!((tables, cases), (129, 145));
+
+    for locale in ["", "0", "FR", "qwerty", "fr_FR", "../en"] {
+        assert!(!attributes::has_locale(locale), "locale {locale:?}");
+        assert_eq!(attributes::all(locale), attributes::all("en"));
+    }
+    assert_eq!(attributes::all(None), attributes::all("en"));
+    for locale in [input("enum-fr"), input("data-fr")] {
+        assert_eq!(
+            json!(attributes::get(locale, "first_name")),
+            *value("attributes:lookup:fr:first_name")
+        );
+    }
+
+    let service = Locales::new(
+        Arc::new(LocalApplication::new("fr_FR", "en", "/nonexistent")),
+        Aliases::from([("fr", "fr_FR")]),
+    );
+    assert_eq!(
+        json!(service.attribute("first_name")),
+        *value("attributes:lookup:fr:first_name")
+    );
+    assert_eq!(service.attribute("nonexistent_field"), None);
+}

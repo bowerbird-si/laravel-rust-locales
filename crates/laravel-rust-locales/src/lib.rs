@@ -2,12 +2,17 @@
 //! of the Laravel-Lang project, the name of every locale as each locale writes it, and a service
 //! that tells which locales are installed and protected, resolves aliases and sets the locale.
 //!
-//! A Rust port of three PHP packages of [Laravel-Lang](https://laravel-lang.com):
-//! [`laravel-lang/locales`](https://github.com/Laravel-Lang/locales) 20.2.0,
-//! [`laravel-lang/locale-list`](https://github.com/Laravel-Lang/locale-list) 20.2.0 and
-//! [`laravel-lang/native-locale-names`](https://github.com/Laravel-Lang/native-locale-names) 2.10.0.
+//! A Rust port of PHP packages from [Laravel-Lang](https://laravel-lang.com):
+//! [`laravel-lang/locales`](https://github.com/Laravel-Lang/locales) 20.3.1,
+//! [`laravel-lang/locale-list`](https://github.com/Laravel-Lang/locale-list) 20.3.1,
+//! [`laravel-lang/native-locale-names`](https://github.com/Laravel-Lang/native-locale-names) 2.10.0,
+//! [`laravel-lang/http-statuses`](https://github.com/Laravel-Lang/http-statuses) 20.3.1 and
+//! [`laravel-lang/attributes`](https://github.com/Laravel-Lang/attributes) 20.3.1.
 //! The data is in [`laravel_rust_locales_core`], which also has the service for programs without
-//! the framework. Community package, not affiliated with Laravel.
+//! the framework. The default `http-statuses` and `attributes` features include HTTP status text
+//! and validation attribute names for all 129 locales. Use the HTTP status helpers for the current
+//! locale and apply translated attribute labels to validation rules.
+//! Community package, not affiliated with Laravel.
 //!
 //! Register the provider in the application's builders, then inject the [`Locales`] service or
 //! call the helpers of this crate from anywhere inside the application:
@@ -42,11 +47,35 @@
 //! the locale of the current request, job or command, and the aliases are set in
 //! [`LocalizationConfig`].
 //!
+//! ```
+//! # #[cfg(any(feature = "http-statuses", feature = "attributes"))]
+//! # #[tokio::main]
+//! # async fn main() -> laravel::Result<()> {
+//! use laravel::Application;
+//! use laravel_rust_locales::LocalesServiceProvider;
+//!
+//! let app = Application::configure()
+//!     .for_testing(env!("CARGO_MANIFEST_DIR"))
+//!     .with_envs([("APP_LOCALE", "fr")])
+//!     .with_providers(|providers| { providers.add(LocalesServiceProvider::new()); })
+//!     .create();
+//! app.scope(async || {
+//!     #[cfg(feature = "http-statuses")]
+//!     assert_eq!(laravel_rust_locales::http_status(404).await?, Some("Non trouvé"));
+//!     #[cfg(feature = "attributes")]
+//!     assert_eq!(laravel_rust_locales::attribute("first_name").await?, Some("prénom"));
+//!     Ok(())
+//! }).await
+//! # }
+//! # #[cfg(not(any(feature = "http-statuses", feature = "attributes")))]
+//! # fn main() {}
+//! ```
+//!
 // The README and the guides live in the repository, and their code blocks run as doctests of the
 // crate, so they can't go stale. build.rs sets `user_docs` when the files are there: a packaged
 // crate ships without them.
 #![cfg_attr(
-    all(doctest, user_docs),
+    all(doctest, user_docs, feature = "http-statuses", feature = "attributes"),
     doc = include_str!("../../../README.md"),
     doc = include_str!("../../../docs/index.md"),
     doc = include_str!("../../../docs/getting-started.md"),
@@ -65,6 +94,10 @@ mod service;
 
 pub use laravel_rust_locales_core as core;
 pub use laravel_rust_locales_core::Locales as CoreLocales;
+#[cfg(feature = "attributes")]
+pub use laravel_rust_locales_core::attributes;
+#[cfg(feature = "http-statuses")]
+pub use laravel_rust_locales_core::http_statuses;
 pub use laravel_rust_locales_core::{
     Aliases, Application, Data, Direction, LocalApplication, Locale, LocaleArg, LocaleChange, LocaleData,
     LocaleError, LocaleNames, SortBy, SortDirection, native,
@@ -168,4 +201,52 @@ helper!(
 helper!(
     /// The alias of a locale, or of the current one for [`LocaleArg::Null`]. PHP: `Locales::toAlias()`.
     to_alias<'a>(locale: impl Into<LocaleArg<'a>>) -> Option<String> => |service| service.to_alias(locale)
+);
+
+#[cfg(feature = "http-statuses")]
+helper!(
+    /// A numeric HTTP status in the current locale. PHP: `__('http-statuses.404')`.
+    ///
+    /// ```
+    /// async fn not_found() -> laravel::Result<Option<&'static str>> {
+    ///     laravel_rust_locales::http_status(404).await
+    /// }
+    /// ```
+    http_status(code: u16) -> Option<&'static str> => |service| service.http_status(code)
+);
+
+#[cfg(feature = "http-statuses")]
+helper!(
+    /// An HTTP status by key in the current locale. PHP: `__('http-statuses.unknownError')`.
+    ///
+    /// ```
+    /// async fn unknown_error() -> laravel::Result<Option<&'static str>> {
+    ///     laravel_rust_locales::http_status_key("unknownError").await
+    /// }
+    /// ```
+    http_status_key(key: &str) -> Option<&'static str> => |service| service.http_status_key(key)
+);
+
+#[cfg(feature = "http-statuses")]
+helper!(
+    /// A JSON status translation in the current locale. PHP: `__('Not Found')`.
+    ///
+    /// ```
+    /// async fn not_found() -> laravel::Result<Option<&'static str>> {
+    ///     laravel_rust_locales::http_status_message("Not Found").await
+    /// }
+    /// ```
+    http_status_message(phrase: &str) -> Option<&'static str> => |service| service.http_status_message(phrase)
+);
+
+#[cfg(feature = "attributes")]
+helper!(
+    /// A validation attribute name in the current locale. PHP: `__('validation.attributes.first_name')`.
+    ///
+    /// ```
+    /// async fn first_name_label() -> laravel::Result<Option<&'static str>> {
+    ///     laravel_rust_locales::attribute("first_name").await
+    /// }
+    /// ```
+    attribute(key: &str) -> Option<&'static str> => |service| service.attribute(key)
 );

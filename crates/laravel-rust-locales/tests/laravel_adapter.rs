@@ -571,3 +571,76 @@ pub async fn record_locale_update(event: Event<LocaleUpdated>, seen: laravel::co
         .unwrap_or_else(|poisoned| poisoned.into_inner())
         .push((*event).clone());
 }
+
+#[cfg(feature = "http-statuses")]
+#[tokio::test]
+async fn http_status_helpers_follow_the_current_locale() -> laravel::Result<()> {
+    use laravel::http::StatusCode;
+    use laravel_rust_locales::{http_status, http_status_key, http_status_message, http_statuses};
+
+    let (application, _root) = app(&INSTALLED);
+    application
+        .scope(async || {
+            let locales = laravel_rust_locales::locales().await?;
+            assert_eq!(http_status(404).await?, Some("Non trouvé"));
+            assert_eq!(http_status_key("unknownError").await?, Some("Erreur inconnue"));
+            assert_eq!(http_status_message("Not Found").await?, Some("Non trouvé"));
+            assert_eq!(
+                locales.http_status_text(StatusCode::NOT_FOUND),
+                Some("Non trouvé")
+            );
+            assert_eq!(http_status(999).await?, None);
+            assert_eq!(http_status_message("Not A Real Status").await?, None);
+
+            assert!(locales.set("de").await?.is_some());
+            assert_eq!(http_status(404).await?, Some("Nicht gefunden"));
+            assert_eq!(http_status_key("unknownError").await?, Some("Unbekannter Fehler"));
+            assert_eq!(http_status_message("Not Found").await?, Some("Nicht gefunden"));
+            assert_eq!(
+                locales.http_status_text(StatusCode::NOT_FOUND),
+                http_statuses::code("de", 404)
+            );
+            Ok(())
+        })
+        .await
+}
+
+#[cfg(feature = "attributes")]
+#[tokio::test]
+async fn validation_uses_the_current_locale_for_attribute_labels() -> laravel::Result<()> {
+    use laravel::validation::{Rule, Rules, ValidationError};
+    use laravel_rust_locales::{attribute, attributes};
+
+    let (application, _root) = app(&INSTALLED);
+    application
+        .scope(async || {
+            let locales = laravel_rust_locales::locales().await?;
+            let rules = || {
+                Rules::new()
+                    .field("address", [Rule::required().message("Missing :attribute.")])
+                    .field("custom_field", [Rule::required().message("Missing :attribute.")])
+                    .label("custom_field", "custom label")
+            };
+            let input = serde_json::Map::new();
+
+            assert_eq!(attribute("address").await?, Some("adresse"));
+            assert_eq!(attribute("custom_field").await?, None);
+            let french = locales.apply_validation_labels(rules(), ["address", "custom_field"]);
+            let Err(ValidationError::Invalid(errors)) = french.validate(&input).await else {
+                panic!("expected invalid input in French");
+            };
+            assert_eq!(errors.errors()["address"], ["Missing adresse."]);
+            assert_eq!(errors.errors()["custom_field"], ["Missing custom label."]);
+
+            assert!(locales.set("de").await?.is_some());
+            assert_eq!(attribute("address").await?, Some("Adresse"));
+            assert_eq!(attribute("address").await?, attributes::get("de", "address"));
+            let german = locales.apply_validation_labels(rules(), ["address"]);
+            let Err(ValidationError::Invalid(errors)) = german.validate(&input).await else {
+                panic!("expected invalid input in German");
+            };
+            assert_eq!(errors.errors()["address"], ["Missing Adresse."]);
+            Ok(())
+        })
+        .await
+}

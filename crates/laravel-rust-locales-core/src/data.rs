@@ -1,10 +1,10 @@
-//! The embedded names and their caches.
+//! The embedded names, their caches and the shared bundle readers.
 //!
 //! Provenance: `data/native-names.json.gz` holds the 130 JSON files of `laravel-lang/native-locale-names`
 //! 2.10.0 (`29d247897855a7bff9910090c94a262e7933d86d`, MIT), each as the pairs of code and name
 //! in the file's own order: `_native` is the native name of every locale, and every other file
 //! names them all in one display locale. `scripts/embed-data` rebuilds the bundle and records
-//! the hashes in `data/PROVENANCE.json`. The data of `laravel-lang/locale-names` 20.2.0 is the
+//! the hashes in `data/PROVENANCE.json`. The data of `laravel-lang/locale-names` 20.3.1 is the
 //! same data seen twice (`native` is the `_native` file, `localized` is the display locale's
 //! file), so [`crate::LocaleData`] is built from this one bundle.
 //!
@@ -25,7 +25,8 @@ use crate::native::{Name, SortBy};
 pub(crate) const DEFAULT: &str = "_native";
 
 /// The decompressed bundle. Its text is borrowed by [`FILES`] for the life of the process.
-static TEXT: LazyLock<String> = LazyLock::new(decompress);
+static TEXT: LazyLock<String> =
+    LazyLock::new(|| decompress_bytes(include_bytes!("../data/native-names.json.gz"), 512 * 1024));
 
 /// One display locale: its names in the file's order, and a sorted order once it is asked for.
 pub(crate) struct File {
@@ -89,21 +90,40 @@ pub(crate) fn file(locale: &str) -> Option<&'static File> {
 /// module docs.
 #[cold]
 pub(crate) fn corrupt(message: impl std::fmt::Display) -> ! {
-    panic!("the embedded locale names are corrupt: {message}")
+    panic!("the embedded locale data is corrupt: {message}")
 }
 
-fn decompress() -> String {
+/// Decode a gzip bundle while limiting how much text can be read.
+pub(crate) fn decompress_bytes(compressed: &[u8], max_bytes: u64) -> String {
     let mut text = String::new();
-    let compressed: &[u8] = include_bytes!("../data/native-names.json.gz");
-    if let Err(error) = GzDecoder::new(compressed).read_to_string(&mut text) {
+    let mut reader = GzDecoder::new(compressed).take(max_bytes.saturating_add(1));
+    if let Err(error) = reader.read_to_string(&mut text) {
         corrupt(error);
+    }
+    if text.len() as u64 > max_bytes {
+        corrupt("bundle exceeds its decompressed size limit");
     }
     text
 }
 
-fn parse<'t, T: Deserialize<'t>>(text: &'t str) -> T {
+pub(crate) fn parse<'t, T: Deserialize<'t>>(text: &'t str) -> T {
     match serde_json::from_str(text) {
         Ok(value) => value,
         Err(error) => corrupt(error),
+    }
+}
+
+/// Read one field of a parsed bundle into its expected type.
+#[cfg(any(feature = "http-statuses", feature = "attributes"))]
+pub(crate) fn take_field<T: serde::de::DeserializeOwned>(
+    fields: &mut BTreeMap<&str, serde_json::Value>,
+    key: &str,
+) -> T {
+    let Some(value) = fields.remove(key) else {
+        corrupt(format_args!("missing bundle field {key}"));
+    };
+    match serde_json::from_value(value) {
+        Ok(value) => value,
+        Err(error) => corrupt(format_args!("{key}: {error}")),
     }
 }

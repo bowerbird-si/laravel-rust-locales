@@ -216,6 +216,96 @@ impl Locales {
         }
     }
 
+    /// A numeric status translation in the current locale. PHP: `__('http-statuses.404')`.
+    ///
+    /// ```
+    /// # use std::sync::Arc;
+    /// # use laravel_rust_locales_core::{LocalApplication, Locales};
+    /// # let app = Arc::new(LocalApplication::new("fr", "en", "/path/to/lang"));
+    /// # let locales = Locales::new(app, Default::default());
+    /// assert_eq!(locales.http_status(404), Some("Non trouvé"));
+    /// ```
+    #[cfg(feature = "http-statuses")]
+    #[must_use]
+    pub fn http_status(&self, status: u16) -> Option<&'static str> {
+        crate::http_statuses::code(&self.current(false), status)
+    }
+
+    /// A status translation by key in the current locale. PHP: `__('http-statuses.unknownError')`.
+    ///
+    /// ```
+    /// # use std::sync::Arc;
+    /// # use laravel_rust_locales_core::{LocalApplication, Locales};
+    /// # let app = Arc::new(LocalApplication::new("fr", "en", "/path/to/lang"));
+    /// # let locales = Locales::new(app, Default::default());
+    /// assert_eq!(locales.http_status_key("unknownError"), Some("Erreur inconnue"));
+    /// ```
+    #[cfg(feature = "http-statuses")]
+    #[must_use]
+    pub fn http_status_key(&self, key: &str) -> Option<&'static str> {
+        crate::http_statuses::get(&self.current(false), key)
+    }
+
+    /// A JSON status translation in the current locale. PHP: `__('Not Found')`.
+    ///
+    /// ```
+    /// # use std::sync::Arc;
+    /// # use laravel_rust_locales_core::{LocalApplication, Locales};
+    /// # let app = Arc::new(LocalApplication::new("fr", "en", "/path/to/lang"));
+    /// # let locales = Locales::new(app, Default::default());
+    /// assert_eq!(locales.http_status_message("Not Found"), Some("Non trouvé"));
+    /// ```
+    #[cfg(feature = "http-statuses")]
+    #[must_use]
+    pub fn http_status_message(&self, phrase: &str) -> Option<&'static str> {
+        crate::http_statuses::message(&self.current(false), phrase)
+    }
+
+    /// PHP's published `http-statuses.php` entries for the current locale.
+    ///
+    /// ```
+    /// # use std::sync::Arc;
+    /// # use laravel_rust_locales_core::{LocalApplication, Locales};
+    /// # let app = Arc::new(LocalApplication::new("fr", "en", "/path/to/lang"));
+    /// # let locales = Locales::new(app, Default::default());
+    /// assert_eq!(locales.http_statuses()[0].text(), "Erreur inconnue");
+    /// ```
+    #[cfg(feature = "http-statuses")]
+    #[must_use]
+    pub fn http_statuses(&self) -> &'static [crate::http_statuses::Entry] {
+        crate::http_statuses::all(&self.current(false))
+    }
+
+    /// A validation attribute name in the current locale. PHP: `__('validation.attributes.email')`.
+    ///
+    /// ```
+    /// # use std::sync::Arc;
+    /// # use laravel_rust_locales_core::{LocalApplication, Locales};
+    /// # let app = Arc::new(LocalApplication::new("fr", "en", "/path/to/lang"));
+    /// # let locales = Locales::new(app, Default::default());
+    /// assert_eq!(locales.attribute("email"), Some("e-mail"));
+    /// ```
+    #[cfg(feature = "attributes")]
+    #[must_use]
+    pub fn attribute(&self, key: &str) -> Option<&'static str> {
+        crate::attributes::get(&self.current(false), key)
+    }
+
+    /// PHP's published `validation.attributes` entries for the current locale.
+    ///
+    /// ```
+    /// # use std::sync::Arc;
+    /// # use laravel_rust_locales_core::{LocalApplication, Locales};
+    /// # let app = Arc::new(LocalApplication::new("fr", "en", "/path/to/lang"));
+    /// # let locales = Locales::new(app, Default::default());
+    /// assert_eq!(locales.attributes()[0].name(), "adresse");
+    /// ```
+    #[cfg(feature = "attributes")]
+    #[must_use]
+    pub fn attributes(&self) -> &'static [crate::attributes::Entry] {
+        crate::attributes::all(&self.current(false))
+    }
+
     /// The application's fallback locale when the project publishes it, and `en` otherwise.
     ///
     /// PHP: `Locales::fallback($aliased = true)`.

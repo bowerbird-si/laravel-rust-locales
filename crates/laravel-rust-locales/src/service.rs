@@ -40,6 +40,50 @@ impl Locales {
         &self.0
     }
 
+    /// Translate a framework status code in the current locale. PHP: `__('http-statuses.404')`.
+    ///
+    /// ```
+    /// use laravel::http::StatusCode;
+    /// use laravel_rust_locales::Locales;
+    ///
+    /// fn not_found(locales: &Locales) -> Option<&'static str> {
+    ///     locales.http_status_text(StatusCode::NOT_FOUND)
+    /// }
+    /// ```
+    #[cfg(feature = "http-statuses")]
+    #[must_use]
+    pub fn http_status_text(&self, status: laravel::http::StatusCode) -> Option<&'static str> {
+        self.http_status(status.as_u16())
+    }
+
+    /// Apply the current locale's attribute names to the given fields' `:attribute` placeholders.
+    ///
+    /// PHP uses `validation.attributes` for these names. An unknown field keeps its existing label.
+    ///
+    /// ```
+    /// use laravel::validation::{Rule, Rules};
+    /// use laravel_rust_locales::Locales;
+    ///
+    /// fn signup_rules(locales: &Locales) -> Rules {
+    ///     let rules = Rules::new().field("first_name", [Rule::required()]);
+    ///     locales.apply_validation_labels(rules, ["first_name"])
+    /// }
+    /// ```
+    #[cfg(feature = "attributes")]
+    #[must_use]
+    pub fn apply_validation_labels<'a>(
+        &self,
+        mut rules: laravel::validation::Rules,
+        fields: impl IntoIterator<Item = &'a str>,
+    ) -> laravel::validation::Rules {
+        for field in fields {
+            if let Some(label) = self.attribute(field) {
+                rules = rules.label(field, label);
+            }
+        }
+        rules
+    }
+
     /// Make a locale the application's, when it is installed, and tell the listeners.
     ///
     /// PHP: `Locales::set($locale)`. The locale becomes the locale of the current request, job or
