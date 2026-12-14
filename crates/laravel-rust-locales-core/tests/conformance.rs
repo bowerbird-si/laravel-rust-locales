@@ -1087,10 +1087,10 @@ fn numeric_aliases_compare_as_php_does() {
 }
 
 #[cfg(any(feature = "http-statuses", feature = "attributes"))]
-fn translation_arg<'a>(case: &str, locale: &'a str) -> LocaleArg<'a> {
-    match (case, locale) {
-        ("fallback", "path") => LocaleArg::Code("../en"),
-        ("fallback", _) => input(locale),
+fn translation_arg<'a>(locale: &'a str) -> LocaleArg<'a> {
+    match locale {
+        "path" => LocaleArg::Code("../en"),
+        "null" | "empty" | "zero" | "unknown" => input(locale),
         _ => LocaleArg::Code(locale),
     }
 }
@@ -1105,10 +1105,12 @@ fn http_statuses_match_php_for_every_locale() {
     let mut cases = 0;
     for (id, expected) in starting_with("http-statuses:") {
         let parts: Vec<_> = id.split(':').collect();
-        let actual = match parts.as_slice() {
-            ["locales"] => json!(http_statuses::locales()),
-            ["keys"] => json!(http_statuses::keys()),
-            ["message-keys"] => json!(http_statuses::message_keys()),
+        match parts.as_slice() {
+            ["locales"] => assert_eq!(json!(http_statuses::locales()), *expected, "case {id}"),
+            ["keys"] => assert_eq!(json!(http_statuses::keys()), *expected, "case {id}"),
+            ["message-keys"] => {
+                assert_eq!(json!(http_statuses::message_keys()), *expected, "case {id}");
+            }
             ["codes", locale] => {
                 codes += 1;
                 assert!(http_statuses::has_locale(locale), "case {id}");
@@ -1136,12 +1138,13 @@ fn http_statuses_match_php_for_every_locale() {
                         assert_eq!(service.http_status(status), text, "case {id}:{key}");
                     }
                 }
-                json!(
+                let actual = json!(
                     entries
                         .iter()
                         .map(|entry| [entry.key(), entry.text()])
                         .collect::<Vec<_>>()
-                )
+                );
+                assert_eq!(actual, *expected, "case http-statuses:{id}");
             }
             ["messages", locale] => {
                 messages += 1;
@@ -1155,15 +1158,16 @@ fn http_statuses_match_php_for_every_locale() {
                     assert_eq!(http_statuses::message(*locale, key), text, "case {id}:{key}");
                     assert_eq!(service.http_status_message(key), text, "case {id}:{key}");
                 }
-                json!(
+                let actual = json!(
                     entries
                         .iter()
                         .map(|entry| [entry.key(), entry.text()])
                         .collect::<Vec<_>>()
-                )
+                );
+                assert_eq!(actual, *expected, "case http-statuses:{id}");
             }
-            [kind @ ("lookup" | "fallback" | "missing"), locale, key] => {
-                let arg = translation_arg(kind, locale);
+            ["lookup", locale, key] => {
+                let arg = translation_arg(locale);
                 let actual = http_statuses::get(arg, key);
                 if let Ok(status) = key.parse() {
                     assert_eq!(
@@ -1172,18 +1176,82 @@ fn http_statuses_match_php_for_every_locale() {
                         "case {id}: numeric lookup"
                     );
                 }
-                json!(actual)
+                assert_eq!(json!(actual), *expected, "case http-statuses:{id}");
             }
-            ["message", locale, phrase] => json!(http_statuses::message(*locale, phrase)),
-            [kind @ ("fallback" | "missing"), locale, "message", phrase] => {
-                json!(http_statuses::message(translation_arg(kind, locale), phrase))
+            ["message", locale, phrase] => {
+                assert_eq!(
+                    json!(http_statuses::message(*locale, phrase)),
+                    *expected,
+                    "case http-statuses:{id}"
+                );
+            }
+            ["translator", "missing", locale, key] => {
+                // Deliberate divergence: PHP echoes `"http-statuses.<key>"`; Rust returns `None`.
+                assert_eq!(*expected, json!(format!("http-statuses.{key}")), "case {id}");
+                assert_eq!(http_statuses::get(*locale, key), None, "case {id}");
+                if let Ok(status) = key.parse() {
+                    assert_eq!(http_statuses::code(*locale, status), None, "case {id}");
+                }
+            }
+            ["translator", "missing", locale, "message", phrase] => {
+                // Deliberate divergence: PHP echoes the phrase; Rust returns `None`.
+                assert_eq!(*expected, json!(phrase), "case {id}");
+                assert_eq!(http_statuses::message(*locale, phrase), None, "case {id}");
+            }
+            ["translator", locale, key] => {
+                let arg = translation_arg(locale);
+                assert_eq!(json!(http_statuses::get(arg, key)), *expected, "case {id}");
+                if let Ok(status) = key.parse() {
+                    assert_eq!(json!(http_statuses::code(arg, status)), *expected, "case {id}");
+                }
+            }
+            ["translator", locale, "message", phrase] => {
+                assert_eq!(
+                    json!(http_statuses::message(translation_arg(locale), phrase)),
+                    *expected,
+                    "case {id}"
+                );
+            }
+            ["translator-fr-de", "unknown", key] => {
+                // Deliberate divergence for standalone lookup: PHP falls back to the app's
+                // configured fallback (`de`); standalone `http_statuses::get` falls back to `en`.
+                // The `Locales` service follows the application's configured fallback (`de`).
+                assert_eq!(*expected, json!(http_statuses::get("de", key)), "case {id}");
+                assert_eq!(http_statuses::get("qwerty", key), http_statuses::get("en", key));
+                let service = Locales::new(
+                    Arc::new(LocalApplication::new("qwerty", "de", "/nonexistent")),
+                    Aliases::new(),
+                );
+                assert_eq!(json!(service.http_status_key(key)), *expected, "case {id}");
+            }
+            ["translator-fr-de", "unknown", "message", phrase] => {
+                // PHP's JSON translator returns the English phrase; standalone lookup falls back to `en`.
+                assert_eq!(
+                    json!(http_statuses::message("qwerty", phrase)),
+                    *expected,
+                    "case {id}"
+                );
+            }
+            ["translator-fr-de", locale @ ("null" | "empty" | "zero"), key] => {
+                // Deliberate divergence for standalone lookup: PHP uses the app's current locale
+                // (`fr`); standalone `http_statuses::get` falls back to `en`, while `Locales`
+                // reads the application's current locale (`fr`).
+                assert_eq!(*expected, *value("http-statuses:lookup:fr:404"), "case {id}");
+                assert_eq!(
+                    http_statuses::get(translation_arg(locale), key),
+                    http_statuses::get("en", key)
+                );
+                let service = Locales::new(
+                    Arc::new(LocalApplication::new("fr", "de", "/nonexistent")),
+                    Aliases::new(),
+                );
+                assert_eq!(json!(service.http_status_key(key)), *expected, "case {id}");
             }
             _ => panic!("no replay for case http-statuses:{id}"),
-        };
-        assert_eq!(actual, *expected, "case http-statuses:{id}");
+        }
         cases += 1;
     }
-    assert_eq!((codes, messages, cases), (129, 129, 281));
+    assert_eq!((codes, messages, cases), (129, 129, 286));
 
     for locale in ["", "0", "FR", "qwerty", "fr_FR", "../en"] {
         assert!(!http_statuses::has_locale(locale), "locale {locale:?}");
@@ -1229,9 +1297,9 @@ fn attributes_match_php_for_every_locale() {
     let mut cases = 0;
     for (id, expected) in starting_with("attributes:") {
         let parts: Vec<_> = id.split(':').collect();
-        let actual = match parts.as_slice() {
-            ["locales"] => json!(attributes::locales()),
-            ["keys"] => json!(attributes::keys()),
+        match parts.as_slice() {
+            ["locales"] => assert_eq!(json!(attributes::locales()), *expected, "case {id}"),
+            ["keys"] => assert_eq!(json!(attributes::keys()), *expected, "case {id}"),
             ["all", locale] => {
                 tables += 1;
                 assert!(attributes::has_locale(locale), "case {id}");
@@ -1246,22 +1314,68 @@ fn attributes_match_php_for_every_locale() {
                     assert_eq!(attributes::get(*locale, key), name, "case {id}:{key}");
                     assert_eq!(service.attribute(key), name, "case {id}:{key}");
                 }
-                json!(
+                let actual = json!(
                     entries
                         .iter()
                         .map(|entry| [entry.key(), entry.name()])
                         .collect::<Vec<_>>()
-                )
+                );
+                assert_eq!(actual, *expected, "case attributes:{id}");
             }
-            [kind @ ("lookup" | "fallback" | "missing"), locale, key] => {
-                json!(attributes::get(translation_arg(kind, locale), key))
+            ["lookup", locale, key] => {
+                assert_eq!(
+                    json!(attributes::get(translation_arg(locale), key)),
+                    *expected,
+                    "case attributes:{id}"
+                );
+            }
+            ["translator", "missing", locale, key] => {
+                // Deliberate divergence: PHP echoes `"validation.attributes.<key>"`; Rust returns `None`.
+                assert_eq!(
+                    *expected,
+                    json!(format!("validation.attributes.{key}")),
+                    "case {id}"
+                );
+                assert_eq!(attributes::get(*locale, key), None, "case {id}");
+            }
+            ["translator", locale, key] => {
+                assert_eq!(
+                    json!(attributes::get(translation_arg(locale), key)),
+                    *expected,
+                    "case attributes:{id}"
+                );
+            }
+            ["translator-fr-de", "unknown", key] => {
+                // Deliberate divergence for standalone lookup: PHP falls back to `de`; standalone
+                // `attributes::get` falls back to `en`, while `Locales` uses the app's fallback (`de`).
+                assert_eq!(*expected, json!(attributes::get("de", key)), "case {id}");
+                assert_eq!(attributes::get("qwerty", key), attributes::get("en", key));
+                let service = Locales::new(
+                    Arc::new(LocalApplication::new("qwerty", "de", "/nonexistent")),
+                    Aliases::new(),
+                );
+                assert_eq!(json!(service.attribute(key)), *expected, "case {id}");
+            }
+            ["translator-fr-de", locale @ ("null" | "empty" | "zero"), key] => {
+                // Deliberate divergence for standalone lookup: PHP uses the app's current locale
+                // (`fr`); standalone `attributes::get` falls back to `en`, while `Locales` reads
+                // the application's current locale (`fr`).
+                assert_eq!(*expected, json!(attributes::get("fr", key)), "case {id}");
+                assert_eq!(
+                    attributes::get(translation_arg(locale), key),
+                    attributes::get("en", key)
+                );
+                let service = Locales::new(
+                    Arc::new(LocalApplication::new("fr", "de", "/nonexistent")),
+                    Aliases::new(),
+                );
+                assert_eq!(json!(service.attribute(key)), *expected, "case {id}");
             }
             _ => panic!("no replay for case attributes:{id}"),
-        };
-        assert_eq!(actual, *expected, "case attributes:{id}");
+        }
         cases += 1;
     }
-    assert_eq!((tables, cases), (129, 145));
+    assert_eq!((tables, cases), (129, 149));
 
     for locale in ["", "0", "FR", "qwerty", "fr_FR", "../en"] {
         assert!(!attributes::has_locale(locale), "locale {locale:?}");

@@ -137,7 +137,6 @@
         {
             "id": "http-statuses:keys",
             "value": [
-                "unknownError",
                 "0",
                 "100",
                 "101",
@@ -214,7 +213,8 @@
                 "526",
                 "527",
                 "598",
-                "599"
+                "599",
+                "unknownError"
             ]
         },
         {
@@ -279,20 +279,20 @@
                 "Request Timeout",
                 "Reset Content",
                 "Retry With",
+                "SSL Handshake Failed",
                 "See Other",
                 "Session Has Expired",
-                "SSL Handshake Failed",
                 "Switching Protocols",
                 "Temporary Redirect",
                 "Too Early",
                 "Too Many Requests",
+                "URI Too Long",
                 "Unauthorized",
                 "Unavailable For Legal Reasons",
                 "Unknown Error",
                 "Unprocessable Entity",
                 "Unsupported Media Type",
                 "Upgrade Required",
-                "URI Too Long",
                 "Use Proxy",
                 "Variant Also Negotiates",
                 "Web Server is Down"
@@ -343,40 +343,60 @@
             "value": "Ich bin eine Teekanne"
         },
         {
-            "id": "http-statuses:fallback:unknown:404",
+            "id": "http-statuses:translator:unknown:404",
             "value": "Not Found"
         },
         {
-            "id": "http-statuses:fallback:empty:404",
+            "id": "http-statuses:translator:empty:404",
             "value": "Not Found"
         },
         {
-            "id": "http-statuses:fallback:null:404",
+            "id": "http-statuses:translator:null:404",
             "value": "Not Found"
         },
         {
-            "id": "http-statuses:fallback:zero:404",
+            "id": "http-statuses:translator:zero:404",
             "value": "Not Found"
         },
         {
-            "id": "http-statuses:fallback:path:404",
+            "id": "http-statuses:translator:path:404",
             "value": "Not Found"
         },
         {
-            "id": "http-statuses:fallback:unknown:message:Not Found",
+            "id": "http-statuses:translator:unknown:message:Not Found",
             "value": "Not Found"
         },
         {
-            "id": "http-statuses:missing:en:999",
-            "value": null
+            "id": "http-statuses:translator:missing:en:999",
+            "value": "http-statuses.999"
         },
         {
-            "id": "http-statuses:missing:fr:not-a-code",
-            "value": null
+            "id": "http-statuses:translator:missing:fr:not-a-code",
+            "value": "http-statuses.not-a-code"
         },
         {
-            "id": "http-statuses:missing:fr:message:Not A Real Status",
-            "value": null
+            "id": "http-statuses:translator:missing:fr:message:Not A Real Status",
+            "value": "Not A Real Status"
+        },
+        {
+            "id": "http-statuses:translator-fr-de:null:404",
+            "value": "Non trouvé"
+        },
+        {
+            "id": "http-statuses:translator-fr-de:empty:404",
+            "value": "Non trouvé"
+        },
+        {
+            "id": "http-statuses:translator-fr-de:zero:404",
+            "value": "Non trouvé"
+        },
+        {
+            "id": "http-statuses:translator-fr-de:unknown:404",
+            "value": "Nicht gefunden"
+        },
+        {
+            "id": "http-statuses:translator-fr-de:unknown:message:Not Found",
+            "value": "Not Found"
         }
     ]
 }

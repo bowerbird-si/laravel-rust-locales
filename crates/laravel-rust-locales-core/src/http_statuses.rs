@@ -19,7 +19,7 @@ pub const DEFAULT: &str = "en";
 /// use laravel_rust_locales_core::http_statuses;
 ///
 /// let entry = http_statuses::all("fr")[0];
-/// assert_eq!((entry.key(), entry.text()), ("unknownError", "Erreur inconnue"));
+/// assert_eq!((entry.key(), entry.text()), ("0", "Erreur inconnue"));
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Entry {
@@ -30,7 +30,7 @@ pub struct Entry {
 }
 
 impl Entry {
-    /// The PHP translation key. For example, `all("en")[0].key()` gives `"unknownError"`.
+    /// The PHP translation key. For example, `all("en")[0].key()` gives `"0"`.
     #[must_use]
     pub const fn key(self) -> &'static str {
         self.key
@@ -47,20 +47,28 @@ struct Bundle {
     keys: Vec<String>,
     message_keys: Vec<String>,
     key_to_message: Vec<usize>,
+    unknown_index: usize,
     locales: BTreeMap<String, Vec<String>>,
 }
 
 static BUNDLE: LazyLock<Bundle> = LazyLock::new(|| {
     let text = data::decompress_bytes(include_bytes!("../data/http-statuses.json.gz"), 512 * 1024);
     let mut fields = data::parse(&text);
+    let keys: Vec<String> = data::take_field(&mut fields, "keys");
+    let message_keys: Vec<String> = data::take_field(&mut fields, "message_keys");
+    let key_to_message: Vec<usize> = data::take_field(&mut fields, "key_to_message");
+    let locales: BTreeMap<String, Vec<String>> = data::take_field(&mut fields, "locales");
+    let Some(unknown_index) = keys.iter().position(|key| key == "unknownError") else {
+        data::corrupt("missing unknownError key in HTTP status tables");
+    };
     let bundle = Bundle {
-        keys: data::take_field(&mut fields, "keys"),
-        message_keys: data::take_field(&mut fields, "message_keys"),
-        key_to_message: data::take_field(&mut fields, "key_to_message"),
-        locales: data::take_field(&mut fields, "locales"),
+        keys,
+        message_keys,
+        key_to_message,
+        unknown_index,
+        locales,
     };
     if bundle.keys.len() != 78
-        || bundle.keys.first().map(String::as_str) != Some("unknownError")
         || bundle.message_keys.len() != 76
         || bundle.key_to_message.len() != bundle.keys.len()
         || bundle
@@ -154,17 +162,18 @@ pub fn has_locale(locale: &str) -> bool {
     BUNDLE.locales.contains_key(locale)
 }
 
-/// The keys of PHP's `http-statuses.php` in upstream source order.
+/// The keys of PHP's published `http-statuses.php`, in PHP `ksort()` order.
 ///
 /// ```
-/// assert_eq!(&laravel_rust_locales_core::http_statuses::keys()[..2], &["unknownError", "0"]);
+/// assert_eq!(&laravel_rust_locales_core::http_statuses::keys()[..2], &["0", "100"]);
+/// assert_eq!(laravel_rust_locales_core::http_statuses::keys().last(), Some(&"unknownError"));
 /// ```
 #[must_use]
 pub fn keys() -> &'static [&'static str] {
     &KEYS
 }
 
-/// The English keys of the published PHP JSON translations, in upstream source order.
+/// The English keys of the published PHP JSON translations, in PHP `ksort()` order.
 ///
 /// ```
 /// assert!(laravel_rust_locales_core::http_statuses::message_keys().contains(&"Not Found"));
@@ -219,7 +228,7 @@ pub fn code_or_unknown<'a>(locale: impl Into<LocaleArg<'a>>, status: u16) -> &'s
     let entries = all(locale);
     match find(entries, &status.to_string()) {
         Some(text) => text,
-        None => entries[0].text,
+        None => entries[BUNDLE.unknown_index].text,
     }
 }
 
@@ -238,7 +247,7 @@ pub fn message<'a>(locale: impl Into<LocaleArg<'a>>, phrase: &str) -> Option<&'s
     find(messages(locale), phrase)
 }
 
-/// The published PHP `http-statuses.php` entries in source order, with an English fallback.
+/// The published PHP `http-statuses.php` entries in published `ksort()` order, with an English fallback.
 ///
 /// ```
 /// assert_eq!(laravel_rust_locales_core::http_statuses::all("fr").len(), 78);
@@ -248,7 +257,7 @@ pub fn all<'a>(locale: impl Into<LocaleArg<'a>>) -> &'static [Entry] {
     &tables(locale.into()).codes
 }
 
-/// The published PHP JSON status translations in source order, with an English fallback.
+/// The published PHP JSON status translations in published `ksort()` order, with an English fallback.
 ///
 /// ```
 /// assert_eq!(laravel_rust_locales_core::http_statuses::messages("fr").len(), 76);

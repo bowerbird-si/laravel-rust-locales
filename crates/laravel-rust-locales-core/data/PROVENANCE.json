@@ -184,8 +184,8 @@
         },
         "bundle": {
             "path": "data/http-statuses.json.gz",
-            "sha256": "d0967db3bdc1072d236441044e8c3c9778d84a0cf75ecf30b4d6d839c396905d",
-            "text_sha256": "8969cb138d28b554b86930fc3abf09b923ded487b68ad815effa1cd563dde276",
+            "sha256": "378d43f0bcdb14c9fa6f109c771b337d4d788f0cc11383dbca8578fd0b5b92bd",
+            "text_sha256": "024e27de3c317586c093da485b4e0735a635348ec314efde2e29a72251a3bf1d",
             "bytes": 307271,
             "locales": 129,
             "keys": 78,

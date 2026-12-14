@@ -107,10 +107,12 @@ def parse_enum(source: str) -> list:
     return re.findall(r"^\s*case\s+(\w+)\s*=\s*'([^']+)';", source, re.M)
 
 
-def read_php_array(path: Path) -> list:
+def read_php_array(path: Path, ksort: bool = False) -> list:
     """Load a PHP file returning an array as an ordered list of [str_key, value] pairs."""
+    sort_stmt = "ksort($data); " if ksort else ""
     code = (
         "$data = require $argv[1]; "
+        f"{sort_stmt}"
         "$pairs = []; "
         "foreach ($data as $k => $v) { $pairs[] = [(string) $k, $v]; } "
         "echo json_encode($pairs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);"
@@ -137,8 +139,9 @@ def read_library_locales(vendor: Path, expected_codes: list[str]) -> dict[str, d
 def write_http_statuses(vendor: Path, library: dict[str, dict[str, str]], provenance: dict, http_source: dict, library_source: dict) -> None:
     php_path = vendor / HTTP_STATUSES / "source" / "http-statuses.php"
     json_path = vendor / HTTP_STATUSES / "source" / "http-statuses.json"
-    code_pairs = read_php_array(php_path)
-    msg_pairs = json.loads(json_path.read_text("utf-8"), object_pairs_hook=list)
+    # Match LaravelLang\Filesystem's PhpProcessor and JsonProcessor, both of which call ksort().
+    code_pairs = read_php_array(php_path, ksort=True)
+    msg_pairs = sorted(json.loads(json_path.read_text("utf-8"), object_pairs_hook=list), key=lambda kv: kv[0])
 
     for k, v in msg_pairs:
         if k != v:
@@ -204,11 +207,13 @@ def write_attributes(vendor: Path, library: dict[str, dict[str, str]], provenanc
     top_pairs = dict(read_php_array(php_path))
     if "attributes" not in top_pairs or not isinstance(top_pairs["attributes"], dict):
         sys.exit(f"{php_path} has no 'attributes' map")
-    # Preserve exact PHP source order via json_encode on $data['attributes'].
+    # Match LaravelLang\Filesystem's PhpProcessor, which calls ksort().
     code = (
         "$data = require $argv[1]; "
+        "$attrs = $data['attributes']; "
+        "ksort($attrs); "
         "$pairs = []; "
-        "foreach ($data['attributes'] as $k => $v) { $pairs[] = [(string) $k, $v]; } "
+        "foreach ($attrs as $k => $v) { $pairs[] = [(string) $k, $v]; } "
         "echo json_encode($pairs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);"
     )
     proc = subprocess.run(["php", "-r", code, "--", str(php_path)], check=True, capture_output=True, text=True)

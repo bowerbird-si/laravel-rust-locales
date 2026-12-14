@@ -204,6 +204,42 @@ async fn main() -> laravel::Result<()> {
 looks it up in the current request's locale, falling back to `en` when the locale is unavailable.
 For unmapped custom status codes, pass the current locale to `http_statuses::code_or_unknown`.
 
+In a synchronous `Errors::render` callback (where you cannot `.await` the crate-root helpers),
+read the locale from request context (or a request header) and return a response that preserves
+`status`:
+
+```rust
+use laravel::context;
+use laravel::errors::Errors;
+use laravel::http::{IntoResponse, Json};
+use laravel_rust_locales::http_statuses;
+use serde_json::json;
+
+#[derive(Debug)]
+struct MissingOrder;
+
+impl std::fmt::Display for MissingOrder {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("missing order")
+    }
+}
+
+impl std::error::Error for MissingOrder {}
+
+fn configure_errors(errors: &mut Errors) {
+    errors
+        .status::<MissingOrder>(404)
+        .render(|_: &MissingOrder, request, status| {
+            let locale = context::get::<String>("locale");
+            let text = http_statuses::code_or_unknown(locale.as_deref(), status.as_u16());
+            if request.expects_json() {
+                return Some((status, Json(json!({ "message": text }))).into_response());
+            }
+            Some((status, text).into_response())
+        });
+}
+```
+
 ## Without Laravel for Rust
 
 **Goal:** use the same service in a program that doesn't run on the framework: a command-line tool,

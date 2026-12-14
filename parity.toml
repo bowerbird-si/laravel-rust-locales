@@ -47,7 +47,7 @@ outputs = ["conformance/fixtures"]
 
 [fixtures]
 # The counting rule is in conformance/README.md.
-count = 4573
+count = 4582
 source = "self"
 
 [parity]
@@ -572,7 +572,6 @@ tests = [
     "crates/laravel-rust-locales-core/tests/conformance.rs::http_statuses_match_php_for_every_locale",
     "conformance/fixtures/http_statuses.json#http-statuses:lookup:fr:404",
     "conformance/fixtures/http_statuses.json#http-statuses:lookup:fr:unknownError",
-    "conformance/fixtures/http_statuses.json#http-statuses:missing:fr:not-a-code",
 ]
 core = true
 
@@ -585,7 +584,6 @@ tests = [
     "crates/laravel-rust-locales/tests/laravel_adapter.rs::http_status_helpers_follow_the_current_locale",
     "conformance/fixtures/http_statuses.json#http-statuses:lookup:en:200",
     "conformance/fixtures/http_statuses.json#http-statuses:lookup:de:418",
-    "conformance/fixtures/http_statuses.json#http-statuses:missing:en:999",
 ]
 core = true
 
@@ -609,13 +607,12 @@ tests = [
     "crates/laravel-rust-locales/tests/laravel_adapter.rs::http_status_helpers_follow_the_current_locale",
     "conformance/fixtures/http_statuses.json#http-statuses:message:fr:Not Found",
     "conformance/fixtures/http_statuses.json#http-statuses:message:de:I'm a teapot",
-    "conformance/fixtures/http_statuses.json#http-statuses:missing:fr:message:Not A Real Status",
 ]
 core = true
 
 [[ability]]
 id = "http-statuses.all"
-upstream = "Published {locale}/http-statuses.php and {locale}.json tables for all 129 locales"
+upstream = "Published {locale}/http-statuses.php and {locale}.json tables for all 129 locales, in published ksort() order"
 status = "covered"
 tests = [
     "crates/laravel-rust-locales-core/tests/conformance.rs::http_statuses_match_php_for_every_locale",
@@ -625,17 +622,33 @@ tests = [
 
 [[ability]]
 id = "http-statuses.fallback"
-upstream = "Translator fallback to en for empty, unknown or non-canonical locales"
-status = "covered"
+upstream = "Translator::get() locale fallback: uses current locale for null/''/'0' and configured fallback_locale for unknown locales (JSON returns the key phrase)"
+status = "diverged"
+reason = "Laravel's Translator uses the application's current locale for null, '' and '0' and its configured fallback_locale for unknown locales. Standalone http_statuses functions have no application state and always fall back to en; Locales service methods use the application's current and fallback locales."
 tests = [
     "crates/laravel-rust-locales-core/tests/conformance.rs::http_statuses_match_php_for_every_locale",
-    "conformance/fixtures/http_statuses.json#http-statuses:fallback:unknown:404",
-    "conformance/fixtures/http_statuses.json#http-statuses:fallback:empty:404",
-    "conformance/fixtures/http_statuses.json#http-statuses:fallback:null:404",
-    "conformance/fixtures/http_statuses.json#http-statuses:fallback:path:404",
-    "conformance/fixtures/http_statuses.json#http-statuses:fallback:unknown:message:Not Found",
+    "conformance/fixtures/http_statuses.json#http-statuses:translator:unknown:404",
+    "conformance/fixtures/http_statuses.json#http-statuses:translator:empty:404",
+    "conformance/fixtures/http_statuses.json#http-statuses:translator:null:404",
+    "conformance/fixtures/http_statuses.json#http-statuses:translator:zero:404",
+    "conformance/fixtures/http_statuses.json#http-statuses:translator:path:404",
+    "conformance/fixtures/http_statuses.json#http-statuses:translator-fr-de:null:404",
+    "conformance/fixtures/http_statuses.json#http-statuses:translator-fr-de:unknown:404",
+    "conformance/fixtures/http_statuses.json#http-statuses:translator-fr-de:unknown:message:Not Found",
 ]
 core = true
+
+[[ability]]
+id = "http-statuses.missing-key"
+upstream = "Translator::get() for a missing status key or JSON phrase echoes the raw translation key"
+status = "diverged"
+reason = "Laravel's Translator::get() returns the unfound key ('http-statuses.999', 'Not A Real Status') as a string. The Rust lookup functions return Option<&'static str> (None for an unknown key or phrase); code_or_unknown() returns the locale's unknownError text."
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::http_statuses_match_php_for_every_locale",
+    "conformance/fixtures/http_statuses.json#http-statuses:translator:missing:en:999",
+    "conformance/fixtures/http_statuses.json#http-statuses:translator:missing:fr:not-a-code",
+    "conformance/fixtures/http_statuses.json#http-statuses:translator:missing:fr:message:Not A Real Status",
+]
 
 [[ability]]
 id = "http-statuses.service"
@@ -666,13 +679,12 @@ tests = [
     "crates/laravel-rust-locales-core/tests/conformance.rs::attributes_match_php_for_every_locale",
     "conformance/fixtures/attributes.json#attributes:lookup:fr:first_name",
     "conformance/fixtures/attributes.json#attributes:lookup:de:date_of_birth",
-    "conformance/fixtures/attributes.json#attributes:missing:fr:nonexistent_field",
 ]
 core = true
 
 [[ability]]
 id = "attributes.all"
-upstream = "Published {locale}/validation.php attributes table for all 129 locales"
+upstream = "Published {locale}/validation.php attributes table for all 129 locales, in published ksort() order"
 status = "covered"
 tests = [
     "crates/laravel-rust-locales-core/tests/conformance.rs::attributes_match_php_for_every_locale",
@@ -681,16 +693,31 @@ tests = [
 
 [[ability]]
 id = "attributes.fallback"
-upstream = "Translator fallback to en for empty, unknown or non-canonical locales"
-status = "covered"
+upstream = "Translator::get() locale fallback: uses current locale for null/''/'0' and configured fallback_locale for unknown locales"
+status = "diverged"
+reason = "Laravel's Translator uses the application's current locale for null, '' and '0' and its configured fallback_locale for unknown locales. Standalone attributes functions have no application state and always fall back to en; Locales::attribute() uses the application's current and fallback locales."
 tests = [
     "crates/laravel-rust-locales-core/tests/conformance.rs::attributes_match_php_for_every_locale",
-    "conformance/fixtures/attributes.json#attributes:fallback:unknown:first_name",
-    "conformance/fixtures/attributes.json#attributes:fallback:empty:email",
-    "conformance/fixtures/attributes.json#attributes:fallback:null:password",
-    "conformance/fixtures/attributes.json#attributes:fallback:path:email",
+    "conformance/fixtures/attributes.json#attributes:translator:unknown:first_name",
+    "conformance/fixtures/attributes.json#attributes:translator:empty:email",
+    "conformance/fixtures/attributes.json#attributes:translator:null:password",
+    "conformance/fixtures/attributes.json#attributes:translator:zero:email",
+    "conformance/fixtures/attributes.json#attributes:translator:path:email",
+    "conformance/fixtures/attributes.json#attributes:translator-fr-de:null:first_name",
+    "conformance/fixtures/attributes.json#attributes:translator-fr-de:unknown:first_name",
 ]
 core = true
+
+[[ability]]
+id = "attributes.missing-key"
+upstream = "Translator::get() for a missing validation.attributes key echoes the raw translation key"
+status = "diverged"
+reason = "Laravel's Translator::get() returns 'validation.attributes.<key>' when the attribute is absent. The Rust lookup functions return Option<&'static str> (None for an unknown attribute key)."
+tests = [
+    "crates/laravel-rust-locales-core/tests/conformance.rs::attributes_match_php_for_every_locale",
+    "conformance/fixtures/attributes.json#attributes:translator:missing:en:nonexistent_field",
+    "conformance/fixtures/attributes.json#attributes:translator:missing:fr:nonexistent_field",
+]
 
 [[ability]]
 id = "attributes.validation-labels"

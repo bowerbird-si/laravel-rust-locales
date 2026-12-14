@@ -378,8 +378,9 @@ foreach ([null, Locale::French, new LocaleData('fr', 'fr_FR', 'Français', 'Fren
 writeJson('normalize.json', ['cases' => rows($normalizeCases)]);
 
 // ---------------------------------------------------------------------------
-// 6. http-statuses and 7. attributes: translated through laravel-lang/publisher
-//    from laravel-lang/http-statuses, laravel-lang/attributes and laravel-lang/library.
+// 6. http-statuses and 7. attributes: published through laravel-lang/publisher
+//    and laravel-lang/filesystem from laravel-lang/http-statuses,
+//    laravel-lang/attributes and laravel-lang/library.
 // ---------------------------------------------------------------------------
 $pubApp = makeApp('en', 'en', [], []);
 $pubApp->register(LangPublisherServiceProvider::class);
@@ -421,6 +422,7 @@ $translateMap = static function (array $source, array $library, Decorator $decor
 $sortedCodes = $codes;
 sort($sortedCodes, SORT_STRING);
 
+$langDir = dirname(__DIR__) . '/lang';
 $httpByLocale = [];
 $httpMsgByLocale = [];
 $attrByLocale = [];
@@ -434,49 +436,46 @@ foreach ($sortedCodes as $locale) {
     $httpMsgTranslated = $translateMap($httpMsgSource, $library, $decorator, $locale);
     $attrTranslated = $translateMap($attrSource, $library, $decorator, $locale);
 
-    $httpByLocale[$locale] = $httpTranslated;
-    $httpMsgByLocale[$locale] = $httpMsgTranslated;
-    $attrByLocale[$locale] = $attrTranslated;
+    // Publish through LaravelLang\Filesystem so key ordering matches `lang:update` output.
+    $httpPhpPath = "{$langDir}/{$locale}/http-statuses.php";
+    $httpJsonPath = "{$langDir}/{$locale}.json";
+    $validationPath = "{$langDir}/{$locale}/validation.php";
+    $langFs->storeArray($httpPhpPath, $httpTranslated);
+    $langFs->storeArray($httpJsonPath, $httpMsgTranslated);
+    $langFs->storeArray($validationPath, ['attributes' => $attrTranslated]);
 
-    $httpJsonl["http-statuses:codes:{$locale}"] = stringPairs($httpTranslated);
-    $httpJsonl["http-statuses:messages:{$locale}"] = stringPairs($httpMsgTranslated);
-    $attrJsonl["attributes:all:{$locale}"] = stringPairs($attrTranslated);
+    $publishedHttp = $langFs->fromPhp($httpPhpPath);
+    $publishedHttpMsg = $langFs->fromJson($httpJsonPath);
+    $publishedValidation = $langFs->fromPhp($validationPath);
+    $publishedAttrs = is_array($publishedValidation['attributes'] ?? null) ? $publishedValidation['attributes'] : [];
+
+    $httpByLocale[$locale] = $publishedHttp;
+    $httpMsgByLocale[$locale] = $publishedHttpMsg;
+    $attrByLocale[$locale] = $publishedAttrs;
+
+    $httpJsonl["http-statuses:codes:{$locale}"] = stringPairs($publishedHttp);
+    $httpJsonl["http-statuses:messages:{$locale}"] = stringPairs($publishedHttpMsg);
+    $attrJsonl["attributes:all:{$locale}"] = stringPairs($publishedAttrs);
 }
 
 writeJsonl('http_statuses.jsonl', rows($httpJsonl));
 writeJsonl('attributes.jsonl', rows($attrJsonl));
 
-// Publish `en` and `fr` into the oracle's lang directory so Laravel's Translator proves lookup + fallback.
-$langDir = dirname(__DIR__) . '/lang';
-$langFs->storeArray("{$langDir}/en/http-statuses.php", $httpByLocale['en']);
-$langFs->storeArray("{$langDir}/fr/http-statuses.php", $httpByLocale['fr']);
-$langFs->storeArray("{$langDir}/en.json", $httpMsgByLocale['en']);
-$langFs->storeArray("{$langDir}/fr.json", $httpMsgByLocale['fr']);
-$langFs->storeArray("{$langDir}/en/validation.php", ['attributes' => $attrByLocale['en']]);
-$langFs->storeArray("{$langDir}/fr/validation.php", ['attributes' => $attrByLocale['fr']]);
-
-$translator = $pubApp->make('translator');
-$transOrNull = static function (string $key, ?string $locale) use ($translator): ?string {
-    $resolved = ($locale === null || $locale === '' || $locale === '0') ? 'en' : $locale;
-    if (! $translator->has($key, $resolved, true)) {
-        return null;
-    }
-
-    return (string) $translator->get($key, [], $resolved, true);
-};
-$jsonMsgOrNull = static function (string $phrase, ?string $locale) use ($translator, $httpMsgByLocale): ?string {
-    $resolved = ($locale === null || $locale === '' || $locale === '0') ? 'en' : $locale;
-    if (! array_key_exists($phrase, $httpMsgByLocale['en'])) {
-        return null;
-    }
-
-    return (string) $translator->get($phrase, [], $resolved, true);
-};
+// Raw Laravel Translator lookups against the published files (default en/en app, and fr/de app).
+$translatorEn = $pubApp->make('translator');
+$pubAppFrDe = new Application(dirname(__DIR__));
+$pubAppFrDe->instance('config', new Repository([
+    'app' => ['locale' => 'fr', 'fallback_locale' => 'de'],
+]));
+$pubAppFrDe->register(FilesystemServiceProvider::class);
+$pubAppFrDe->register(TranslationServiceProvider::class);
+$pubAppFrDe->useLangPath($langDir);
+$translatorFrDe = $pubAppFrDe->make('translator');
 
 $httpCases = [
     'http-statuses:locales' => $sortedCodes,
-    'http-statuses:keys' => array_map('strval', array_keys($httpCodeSource)),
-    'http-statuses:message-keys' => array_map('strval', array_keys($httpMsgSource)),
+    'http-statuses:keys' => array_map('strval', array_keys($httpByLocale['en'])),
+    'http-statuses:message-keys' => array_map('strval', array_keys($httpMsgByLocale['en'])),
     'http-statuses:lookup:en:200' => $httpByLocale['en']['200'],
     'http-statuses:lookup:fr:404' => $httpByLocale['fr']['404'],
     'http-statuses:lookup:fr:unknownError' => $httpByLocale['fr']['unknownError'],
@@ -488,21 +487,26 @@ $httpCases = [
     'http-statuses:message:en:Unknown Error' => $httpMsgByLocale['en']['Unknown Error'],
     'http-statuses:message:fr:Not Found' => $httpMsgByLocale['fr']['Not Found'],
     'http-statuses:message:de:I\'m a teapot' => $httpMsgByLocale['de']['I\'m a teapot'],
-    'http-statuses:fallback:unknown:404' => $transOrNull('http-statuses.404', 'qwerty'),
-    'http-statuses:fallback:empty:404' => $transOrNull('http-statuses.404', ''),
-    'http-statuses:fallback:null:404' => $transOrNull('http-statuses.404', null),
-    'http-statuses:fallback:zero:404' => $transOrNull('http-statuses.404', '0'),
-    'http-statuses:fallback:path:404' => $transOrNull('http-statuses.404', '../en'),
-    'http-statuses:fallback:unknown:message:Not Found' => $jsonMsgOrNull('Not Found', 'qwerty'),
-    'http-statuses:missing:en:999' => $transOrNull('http-statuses.999', 'en'),
-    'http-statuses:missing:fr:not-a-code' => $transOrNull('http-statuses.not-a-code', 'fr'),
-    'http-statuses:missing:fr:message:Not A Real Status' => $jsonMsgOrNull('Not A Real Status', 'fr'),
+    'http-statuses:translator:unknown:404' => $translatorEn->get('http-statuses.404', [], 'qwerty', true),
+    'http-statuses:translator:empty:404' => $translatorEn->get('http-statuses.404', [], '', true),
+    'http-statuses:translator:null:404' => $translatorEn->get('http-statuses.404', [], null, true),
+    'http-statuses:translator:zero:404' => $translatorEn->get('http-statuses.404', [], '0', true),
+    'http-statuses:translator:path:404' => $translatorEn->get('http-statuses.404', [], '../en', true),
+    'http-statuses:translator:unknown:message:Not Found' => $translatorEn->get('Not Found', [], 'qwerty', true),
+    'http-statuses:translator:missing:en:999' => $translatorEn->get('http-statuses.999', [], 'en', true),
+    'http-statuses:translator:missing:fr:not-a-code' => $translatorEn->get('http-statuses.not-a-code', [], 'fr', true),
+    'http-statuses:translator:missing:fr:message:Not A Real Status' => $translatorEn->get('Not A Real Status', [], 'fr', true),
+    'http-statuses:translator-fr-de:null:404' => $translatorFrDe->get('http-statuses.404', [], null, true),
+    'http-statuses:translator-fr-de:empty:404' => $translatorFrDe->get('http-statuses.404', [], '', true),
+    'http-statuses:translator-fr-de:zero:404' => $translatorFrDe->get('http-statuses.404', [], '0', true),
+    'http-statuses:translator-fr-de:unknown:404' => $translatorFrDe->get('http-statuses.404', [], 'qwerty', true),
+    'http-statuses:translator-fr-de:unknown:message:Not Found' => $translatorFrDe->get('Not Found', [], 'qwerty', true),
 ];
 writeJson('http_statuses.json', ['cases' => rows($httpCases)]);
 
 $attrCases = [
     'attributes:locales' => $sortedCodes,
-    'attributes:keys' => array_map('strval', array_keys($attrSource)),
+    'attributes:keys' => array_map('strval', array_keys($attrByLocale['en'])),
     'attributes:lookup:en:affiliate_url' => $attrByLocale['en']['affiliate_url'],
     'attributes:lookup:fr:first_name' => $attrByLocale['fr']['first_name'],
     'attributes:lookup:fr:password_confirmation' => $attrByLocale['fr']['password_confirmation'],
@@ -510,13 +514,17 @@ $attrCases = [
     'attributes:lookup:de:date_of_birth' => $attrByLocale['de']['date_of_birth'],
     'attributes:lookup:es:postal_code' => $attrByLocale['es']['postal_code'],
     'attributes:lookup:ja:address' => $attrByLocale['ja']['address'],
-    'attributes:fallback:unknown:first_name' => $transOrNull('validation.attributes.first_name', 'qwerty'),
-    'attributes:fallback:empty:email' => $transOrNull('validation.attributes.email', ''),
-    'attributes:fallback:null:password' => $transOrNull('validation.attributes.password', null),
-    'attributes:fallback:zero:email' => $transOrNull('validation.attributes.email', '0'),
-    'attributes:fallback:path:email' => $transOrNull('validation.attributes.email', '../en'),
-    'attributes:missing:en:nonexistent_field' => $transOrNull('validation.attributes.nonexistent_field', 'en'),
-    'attributes:missing:fr:nonexistent_field' => $transOrNull('validation.attributes.nonexistent_field', 'fr'),
+    'attributes:translator:unknown:first_name' => $translatorEn->get('validation.attributes.first_name', [], 'qwerty', true),
+    'attributes:translator:empty:email' => $translatorEn->get('validation.attributes.email', [], '', true),
+    'attributes:translator:null:password' => $translatorEn->get('validation.attributes.password', [], null, true),
+    'attributes:translator:zero:email' => $translatorEn->get('validation.attributes.email', [], '0', true),
+    'attributes:translator:path:email' => $translatorEn->get('validation.attributes.email', [], '../en', true),
+    'attributes:translator:missing:en:nonexistent_field' => $translatorEn->get('validation.attributes.nonexistent_field', [], 'en', true),
+    'attributes:translator:missing:fr:nonexistent_field' => $translatorEn->get('validation.attributes.nonexistent_field', [], 'fr', true),
+    'attributes:translator-fr-de:null:first_name' => $translatorFrDe->get('validation.attributes.first_name', [], null, true),
+    'attributes:translator-fr-de:empty:email' => $translatorFrDe->get('validation.attributes.email', [], '', true),
+    'attributes:translator-fr-de:zero:email' => $translatorFrDe->get('validation.attributes.email', [], '0', true),
+    'attributes:translator-fr-de:unknown:first_name' => $translatorFrDe->get('validation.attributes.first_name', [], 'qwerty', true),
 ];
 writeJson('attributes.json', ['cases' => rows($attrCases)]);
 

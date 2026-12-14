@@ -115,6 +115,15 @@ Every difference is `diverged` in `parity.toml`, and the README lists them.
 - **A missing row is an error.** `LocaleNames::one()` with a locale that has no row makes PHP read
   an undefined array key (a warning, which Laravel turns into an exception). The port returns
   `LocaleError::UnknownLocale`.
+- **Missing status and attribute keys return `None`.** Laravel's `Translator::get()` echoes the
+  missing key (`"http-statuses.999"`, `"Not A Real Status"`, `"validation.attributes.unknown"`).
+  The Rust lookup functions return `Option<&'static str>` (`None` when the key is absent), and
+  `http_statuses::code_or_unknown` falls back to the locale's `unknownError` text.
+- **Standalone status and attribute lookups fall back to `en`.** Laravel's `Translator::get()` uses
+  the application's current locale for `null`, `""` and `"0"` and its configured `fallback_locale`
+  for unknown locales. The standalone `http_statuses` and `attributes` functions have no
+  application state and fall back to `en`; the `Locales` service methods follow the application's
+  current and fallback locales.
 - **An alias for an unknown code is refused.** `Aliases::insert` stores nothing for a code that
   isn't one of the 129 and returns `false`; PHP has no such check.
 - **A default without names gives an empty list.** `native::get_or` gives an empty list where PHP

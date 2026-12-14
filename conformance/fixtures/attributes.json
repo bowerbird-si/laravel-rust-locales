@@ -295,32 +295,48 @@
             "value": "住所"
         },
         {
-            "id": "attributes:fallback:unknown:first_name",
+            "id": "attributes:translator:unknown:first_name",
             "value": "first name"
         },
         {
-            "id": "attributes:fallback:empty:email",
+            "id": "attributes:translator:empty:email",
             "value": "email"
         },
         {
-            "id": "attributes:fallback:null:password",
+            "id": "attributes:translator:null:password",
             "value": "password"
         },
         {
-            "id": "attributes:fallback:zero:email",
+            "id": "attributes:translator:zero:email",
             "value": "email"
         },
         {
-            "id": "attributes:fallback:path:email",
+            "id": "attributes:translator:path:email",
             "value": "email"
         },
         {
-            "id": "attributes:missing:en:nonexistent_field",
-            "value": null
+            "id": "attributes:translator:missing:en:nonexistent_field",
+            "value": "validation.attributes.nonexistent_field"
         },
         {
-            "id": "attributes:missing:fr:nonexistent_field",
-            "value": null
+            "id": "attributes:translator:missing:fr:nonexistent_field",
+            "value": "validation.attributes.nonexistent_field"
+        },
+        {
+            "id": "attributes:translator-fr-de:null:first_name",
+            "value": "prénom"
+        },
+        {
+            "id": "attributes:translator-fr-de:empty:email",
+            "value": "e-mail"
+        },
+        {
+            "id": "attributes:translator-fr-de:zero:email",
+            "value": "e-mail"
+        },
+        {
+            "id": "attributes:translator-fr-de:unknown:first_name",
+            "value": "Vorname"
         }
     ]
 }
