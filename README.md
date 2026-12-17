@@ -19,7 +19,7 @@ packages generate.
 
 ```toml
 [dependencies]
-laravel-rust-locales = "0.3"
+laravel-rust-locales = "0.4"
 ```
 
 ```rust
@@ -191,7 +191,7 @@ Getters drop PHP's `get` prefix, and [Migrating from PHP](https://github.com/bow
 
 ```toml
 [dependencies]
-laravel-rust-locales = "0.3"
+laravel-rust-locales = "0.4"
 ```
 
 Code that doesn't use Laravel for Rust can depend on `laravel-rust-locales-core` the same way: the
@@ -224,7 +224,7 @@ lists every setting, the aliases, and how the installed locales are found.
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-locales` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
+| `laravel-rust-locales` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
 | `laravel-rust-locales-core` | none | — | — | 1.99 |
 <!-- /kit:compatibility -->
 
