@@ -20,8 +20,8 @@ http-statuses = ["laravel-rust-locales-core/http-statuses"]
 attributes = ["laravel-rust-locales-core/attributes"]
 
 [dependencies]
-laravel-rust = { version = "0.4", default-features = false }
-laravel-rust-locales-core = { version = "0.4.0", path = "../laravel-rust-locales-core", default-features = false }
+laravel-rust = { version = "0.5", default-features = false }
+laravel-rust-locales-core = { version = "0.5.0", path = "../laravel-rust-locales-core", default-features = false }
 
 [dev-dependencies]
 serde_json = "1"

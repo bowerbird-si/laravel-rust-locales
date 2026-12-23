@@ -1,7 +1,7 @@
 # laravel-rust-locales
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-locales/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-locales/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-locales?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-locales) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-locales?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-locales) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%204%2C582%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/laravel-rust-locales/blob/main/crates/laravel-rust-locales/src/lib.rs)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-locales/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-locales/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-locales?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-locales) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-locales?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-locales) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%204%2C582%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/laravel-rust-locales/blob/main/crates/laravel-rust-locales/src/lib.rs) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Rust port of [`laravel-lang/locales`](https://github.com/Laravel-Lang/locales),
@@ -19,7 +19,7 @@ packages generate.
 
 ```toml
 [dependencies]
-laravel-rust-locales = "0.4"
+laravel-rust-locales = "0.5"
 ```
 
 ```rust
@@ -191,7 +191,7 @@ Getters drop PHP's `get` prefix, and [Migrating from PHP](https://github.com/bow
 
 ```toml
 [dependencies]
-laravel-rust-locales = "0.4"
+laravel-rust-locales = "0.5"
 ```
 
 Code that doesn't use Laravel for Rust can depend on `laravel-rust-locales-core` the same way: the
@@ -224,7 +224,7 @@ lists every setting, the aliases, and how the installed locales are found.
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-locales` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
+| `laravel-rust-locales` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
 | `laravel-rust-locales-core` | none | — | — | 1.99 |
 <!-- /kit:compatibility -->
 
