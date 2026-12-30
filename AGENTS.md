@@ -2,7 +2,7 @@
 
 Rust port of laravel-lang/locales, laravel-lang/locale-list and laravel-lang/native-locale-names: available, installed and protected locales, locale aliases, and native and localized locale names for Laravel for Rust.
 
-This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/6aa6f9934da10a61a5b448ea89f2edb409e0c0c2/STANDARDS.md)
+This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/01971d3af8faa5b8640f001c40e07d41840d1799/STANDARDS.md)
 at the kit commit pinned in `kit.toml`. The skills in `.agents/skills/` teach the workflows; read the
 matching one before you start:
 
