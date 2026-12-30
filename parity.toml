@@ -379,7 +379,7 @@ core = true
 id = "locales.reload"
 upstream = "Locales::reload(): forgets the translator instance"
 status = "diverged"
-reason = "PHP forgets the application's translator, so the next translation reads the files again. The names are compiled into the binary and the framework has no translator, so there is nothing to reload and the port has no reload()."
+reason = "The package compiles names into the binary. Reloading Laravel translations does not change those names."
 tests = [
     "conformance/fixtures/locales.jsonl#locales:plain:reload",
 ]

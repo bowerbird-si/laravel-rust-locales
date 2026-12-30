@@ -4,6 +4,12 @@ This page lists every setting of the package: the locale and the fallback locale
 
 ## Settings
 
+After `locales.set("fr").await?`, `laravel::lang::locale()` returns `"fr"`.
+Calling `laravel::lang::set_locale("en")` also changes `locales.current(false)`.
+The package checks installed languages on a switch. Laravel can select any language.
+A different default set in the package keeps the two languages separate. In that case,
+use both setters or move the default to the application to share one language.
+
 The settings live in one section, `LocalizationConfig`. The provider registers it.
 
 | Setting | Variable | Default | What it does |
@@ -95,7 +101,7 @@ Disable default features to omit tables your application does not use:
 
 ```toml
 [dependencies]
-laravel-rust-locales = { version = "0.6", default-features = false, features = ["attributes"] }
+laravel-rust-locales = { version = "0.7", default-features = false, features = ["attributes"] }
 ```
 
 ## The language directory

@@ -8,7 +8,7 @@ use laravel_rust_locales_core::{Application, LocaleArg, Locales as CoreLocales};
 
 use crate::event::LocaleUpdated;
 
-/// The hidden context value that holds the locale of the request or the job.
+/// Used only for a package-specific default that differs from the translator.
 const LOCALE: &str = "laravel-rust-locales.locale";
 
 /// The service, registered by [`crate::LocalesServiceProvider`]. Inject it with
@@ -88,8 +88,7 @@ impl Locales {
     ///
     /// PHP: `Locales::set($locale)`. The locale becomes the locale of the current request, job or
     /// command only: one request must not change what another request reads. A job or listener
-    /// dispatched from there starts with the same locale, as the framework copies the context's
-    /// hidden values into it; the next request starts with the configured locale. Nothing happens
+    /// dispatched from there starts with the same locale, as the framework propagates the language; the next request starts with the configured locale. Nothing happens
     /// for a locale that isn't installed, and outside the application (in a task spawned with
     /// `tokio::spawn`), and `None` comes back; otherwise the event that was dispatched does.
     pub async fn set<'a>(&self, locale: impl Into<LocaleArg<'a>>) -> laravel::Result<Option<LocaleUpdated>> {
@@ -115,6 +114,7 @@ impl Deref for Locales {
 
 /// The application as the core service reads it: the configured locale, changed per context.
 pub(crate) struct LaravelApplication {
+    pub(crate) shared: bool,
     pub(crate) locale: String,
     pub(crate) fallback_locale: String,
     pub(crate) lang_path: PathBuf,
@@ -124,6 +124,7 @@ pub(crate) struct LaravelApplication {
 impl Application for LaravelApplication {
     fn locale(&self) -> Option<String> {
         match Context::current() {
+            Some(_) if self.shared => Some(laravel::lang::locale()),
             Some(_) => context::get_hidden::<String>(LOCALE).or_else(|| Some(self.locale.clone())),
             None => Some(self.locale.clone()),
         }
@@ -147,7 +148,11 @@ impl Application for LaravelApplication {
         if Context::current().is_none() {
             return false;
         }
-        context::add_hidden(LOCALE, locale);
+        if self.shared {
+            laravel::lang::set_locale(locale);
+        } else {
+            context::add_hidden(LOCALE, locale);
+        }
         true
     }
 }

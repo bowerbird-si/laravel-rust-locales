@@ -42,7 +42,7 @@
 //! # let _ = (picker, switch, LocaleArg::Null);
 //! ```
 //!
-//! Laravel for Rust has no application locale of its own, so this package holds it: the locale and
+//! The service shares Laravel’s current language by default. The locale and
 //! the fallback locale come from `APP_LOCALE` and `APP_FALLBACK_LOCALE`, [`Locales::set`] changes
 //! the locale of the current request, job or command, and the aliases are set in
 //! [`LocalizationConfig`].

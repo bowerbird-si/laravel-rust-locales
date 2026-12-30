@@ -520,6 +520,10 @@ async fn set_changes_the_locale_of_the_request() {
             let locales = laravel_rust_locales::locales().await?;
             assert_eq!(locales.current(false), "fr");
             let event = locales.set("en").await?;
+            assert_eq!(laravel::lang::locale(), "en");
+            laravel::lang::set_locale("fr");
+            assert_eq!(locales.current(false), "fr");
+            laravel::lang::set_locale("en");
             assert_eq!(
                 event,
                 Some(LocaleUpdated {

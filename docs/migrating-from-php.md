@@ -96,10 +96,9 @@ Every difference is `diverged` in `parity.toml`, and the README lists them.
 - **The locale is set for one request.** `Locales::set()` changes the locale of the current
   request, job or command, in the context, and dispatches `LocaleUpdated`. A job or listener
   dispatched from there starts with the same locale. PHP changes the locale of the whole process.
-- **No reload.** `Locales::reload()` forgets the translator; there is none to forget, and the names
-  are already in memory.
-- **Manual validation and error-page wiring.** `laravel-rust` 0.3 has no framework translator, no
-  global validation attribute-label hook, and no localized HTTP error-page status reason hook. Call
+- **No reload.** The package compiles names into the binary. Reloading Laravel translations
+  does not change those names.
+- **Manual validation and error-page wiring.** To use the package dictionaries, call
   `locales.apply_validation_labels(rules, fields)` to apply translated `:attribute` labels and
   `locales.http_status_text(status)` in custom error renderers or views.
 - **No `acceptsInput()`.** The argument has the type `LocaleArg`, so every argument is accepted.

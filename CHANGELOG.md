@@ -6,6 +6,20 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** Locale switches now affect Laravel translations in the same request by default.
+
+### Migration from 0.6
+
+Before, changing the translator left the locale service unchanged. After upgrading, use one switch.
+
+After `locales.set("fr").await?`, `laravel::lang::locale()` returns `"fr"`.
+Calling `laravel::lang::set_locale("en")` also changes `locales.current(false)`.
+The package checks installed languages on a switch. Laravel can select any language.
+A different default set in the package keeps the two languages separate. In that case,
+use both setters or move the default to the application to share one language.
+
 ## [0.6.0] - 2026-12-27
 
 Requires `laravel-rust` 0.7 (was 0.5).

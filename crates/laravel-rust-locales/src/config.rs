@@ -9,8 +9,8 @@ use laravel_rust_locales_core::Aliases;
 /// The settings of the locale service, read from the environment and changed in code.
 ///
 /// PHP reads the locale and the fallback locale from `config/app.php` (`APP_LOCALE` and
-/// `APP_FALLBACK_LOCALE`) and the aliases from `config/localization_main.php`. Laravel for Rust
-/// has no application locale of its own, so this section holds it.
+/// `APP_FALLBACK_LOCALE`) and the aliases from `config/localization_main.php`. Laravel supplies
+/// both languages unless the package config explicitly changes them.
 ///
 /// ```
 /// use laravel::Application;
@@ -23,6 +23,8 @@ use laravel_rust_locales_core::Aliases;
 #[derive(Debug, Clone, Section)]
 #[non_exhaustive]
 pub struct LocalizationConfig {
+    pub(crate) initial_locale: String,
+    pub(crate) initial_fallback: String,
     /// The application's locale (`APP_LOCALE`), as `app.locale` in PHP. The default is `en`.
     #[env("APP_LOCALE", default = "en")]
     pub locale: String,

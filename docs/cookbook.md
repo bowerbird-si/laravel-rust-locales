@@ -115,8 +115,7 @@ import isn't needed here: the function takes the service, so a handler passes it
 **Goal:** replace `:attribute` placeholders in `laravel::validation::Rules` errors with translated
 field names for the current request's locale.
 
-**Setup:** the default `attributes` feature must be enabled. `laravel-rust` 0.3 has no framework
-translator or automatic attribute-label hook on `Rules`, so pass the field names to
+**Setup:** the default `attributes` feature must be enabled. Pass the field names to
 `Locales::apply_validation_labels` before calling `validate`.
 
 ```rust

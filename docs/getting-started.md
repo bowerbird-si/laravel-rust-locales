@@ -8,7 +8,7 @@ Add the Laravel adapter to your project:
 
 ```toml
 [dependencies]
-laravel-rust-locales = "0.6"
+laravel-rust-locales = "0.7"
 ```
 
 The adapter needs `laravel-rust` 0.7 and Rust 1.99 or later. For names and codes without

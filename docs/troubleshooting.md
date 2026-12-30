@@ -73,7 +73,7 @@ current-locale methods on `Locales` (`locales.http_status(404)`, `locales.attrib
 **Symptom:** `Rules::validate` formats `:attribute` using the raw field name even when `APP_LOCALE`
 is set to `"fr"`.
 
-**Cause:** `laravel-rust` 0.3 has no framework translator or global attribute-label hook on `Rules`.
+**Cause:** Laravel does not automatically install the package’s field labels.
 
 **Fix:** pass the rule builder through `locales.apply_validation_labels(rules, ["first_name", ...])`
 before calling `validate`. See [Localize validation field labels](cookbook.md#localize-validation-field-labels).

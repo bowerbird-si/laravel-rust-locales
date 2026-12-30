@@ -17,9 +17,15 @@ packages generate.
 
 ## Quick start
 
+After `locales.set("fr").await?`, `laravel::lang::locale()` returns `"fr"`.
+Calling `laravel::lang::set_locale("en")` also changes `locales.current(false)`.
+The package checks installed languages on a switch. Laravel can select any language.
+A different default set in the package keeps the two languages separate. In that case,
+use both setters or move the default to the application to share one language.
+
 ```toml
 [dependencies]
-laravel-rust-locales = "0.6"
+laravel-rust-locales = "0.7"
 ```
 
 ```rust
@@ -128,8 +134,8 @@ groups of helpers have nothing to do:
 - **No sort helpers for other arrays.** `Arr::sortBy()`, `Arr::sort()` and `Arr::ksort()` wrap
   PHP's `asort()` and `ksort()` for any array. Rust slices sort themselves; `SortBy` gives the
   same three orders to the names.
-- **Nothing to reload.** `Locales::reload()` forgets the application's translator, and the framework
-  has none. The names are already in memory.
+- **No reload.** The package compiles names into the binary. Reloading Laravel translations
+  does not change those names.
 - **No check of the input type.** `Locales::acceptsInput()` says whether an untyped value is one of
   the four types the service takes. In Rust the argument has the type `LocaleArg`, so every
   argument is accepted; `LocaleArg::code()` is `Locales::normalize()`.
@@ -191,7 +197,7 @@ Getters drop PHP's `get` prefix, and [Migrating from PHP](https://github.com/bow
 
 ```toml
 [dependencies]
-laravel-rust-locales = "0.6"
+laravel-rust-locales = "0.7"
 ```
 
 Code that doesn't use Laravel for Rust can depend on `laravel-rust-locales-core` the same way: the

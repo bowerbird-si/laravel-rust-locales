@@ -39,6 +39,9 @@ impl LocalesServiceProvider {
 impl ServiceProvider for LocalesServiceProvider {
     fn config(&self, config: &mut Config, env: &Env) {
         config.discover(env!("CARGO_CRATE_NAME"), env);
+        let settings = config.section_mut::<LocalizationConfig>();
+        settings.initial_locale.clone_from(&settings.locale);
+        settings.initial_fallback.clone_from(&settings.fallback_locale);
     }
 
     fn register(&self, app: &mut Registrar) {
@@ -56,9 +59,20 @@ impl ServiceProvider for LocalesServiceProvider {
                 }
             });
             let project_root = app.config().app.base_path.clone();
+            let settings = &app.config().app;
+            let shared = config.locale == config.initial_locale || config.locale == settings.locale;
             let application = Arc::new(LaravelApplication {
-                locale: config.locale,
-                fallback_locale: config.fallback_locale,
+                shared,
+                locale: if shared {
+                    settings.locale.clone()
+                } else {
+                    config.locale
+                },
+                fallback_locale: if config.fallback_locale == config.initial_fallback {
+                    settings.fallback_locale.clone()
+                } else {
+                    config.fallback_locale
+                },
                 lang_path,
                 project_root,
             });
